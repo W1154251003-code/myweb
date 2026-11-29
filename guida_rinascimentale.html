@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guida alla Creazione | 個人網頁生成與部署完整操作教學</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts：Cinzel, Playfair Display 與 Noto Serif TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#F8F5EE',       // 羊皮紙暖米白
+                        parchmentDeep: '#F2ECE1',   // 深羊皮紙色
+                        pompeii: '#9E3B33',         // 龐貝磚紅 / 赤陶紅
+                        pompeiiDark: '#7D2C25',     // 深赤陶紅
+                        florentine: '#C59B27',      // 佛羅倫斯金黃
+                        florentineLight: '#E5C66B', // 淺佛羅倫斯金
+                        tuscan: '#4A5D4E',          // 托斯卡納橄欖綠
+                        walnut: '#2C221E',          // 深胡桃木棕
+                        walnutMuted: '#5C4D46'      // 柔和胡桃棕
+                    },
+                    fontFamily: {
+                        serifDisplay: ['"Cinzel"', '"Playfair Display"', '"Noto Serif TC"', 'serif'],
+                        serifBody: ['"Noto Serif TC"', 'serif'],
+                        sansBody: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 義大利文藝復興羊皮紙紋理背景 */
+        body {
+            background-color: #F8F5EE;
+            color: #2C221E;
+            background-image: 
+                radial-gradient(rgba(197, 155, 39, 0.09) 1px, transparent 0),
+                radial-gradient(rgba(158, 59, 51, 0.05) 1px, #F8F5EE 0);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+        }
+
+        /* 古典雙線金框卡片 */
+        .renaissance-card {
+            background-color: #FFFDF9;
+            border: 1.5px solid #C59B27;
+            box-shadow: 0 12px 32px -12px rgba(44, 34, 30, 0.14);
+            position: relative;
+        }
+        .renaissance-card::before {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            right: 6px;
+            bottom: 6px;
+            border: 1px solid rgba(197, 155, 39, 0.38);
+            pointer-events: none;
+            border-radius: inherit;
+        }
+
+        /* 拱門式古典裝飾頂部 */
+        .roman-arch-badge {
+            border-radius: 9999px 9999px 8px 8px;
+        }
+
+        /* 古典花紋分隔線 */
+        .italian-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #C59B27;
+        }
+        .italian-divider::before,
+        .italian-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #C59B27;
+            opacity: 0.65;
+        }
+        .italian-divider:not(:empty)::before { margin-right: 1rem; }
+        .italian-divider:not(:empty)::after { margin-left: 1rem; }
+
+        /* 自訂 Checklist 核取方塊樣式 */
+        .sop-checkbox:checked + span {
+            text-decoration: line-through;
+            color: #5C4D46;
+            opacity: 0.75;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F2ECE1; }
+        ::-webkit-scrollbar-thumb { background: #C59B27; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9E3B33; }
+    </style>
+</head>
+<body class="font-sansBody antialiased selection:bg-pompeii selection:text-parchment">
+
+    <!-- ===================================================================== -->
+    <!-- 1. 頂部固定懸浮操作列 (Top Floating Control Bar)                        -->
+    <!-- ===================================================================== -->
+    <header id="topFloatingBar" class="sticky top-0 z-50 bg-walnut/95 backdrop-blur-md text-parchment border-b-2 border-florentine shadow-xl transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- 左側：義大利徽章標題 -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 roman-arch-badge bg-pompeii border border-florentine flex items-center justify-center text-florentineLight shadow-inner shrink-0">
+                    <span class="text-base">🇮🇹</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-serifDisplay font-bold text-sm sm:text-base tracking-wide text-florentineLight">
+                            網頁製作與部署操作手冊（SOP）
+                        </span>
+                        <span id="modeBadge" class="hidden md:inline-block px-2 py-0.5 text-[10px] font-serifDisplay uppercase tracking-widest bg-tuscan/80 text-parchment rounded border border-florentine/50">
+                            完整手冊模式
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-parchment/75 hidden sm:block font-serifBody">
+                        Manuale Rinascimentale • 可隨時收合為個人網頁頂部快捷按鈕
+                    </p>
+                </div>
+            </div>
+
+            <!-- 右側：三個核心操作按鈕 -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+                <!-- 按鈕 A：展開 / 收合教學手冊 -->
+                <button onclick="toggleManualMode()" id="btnToggleManual" class="px-3 py-1.5 rounded-md bg-pompeii hover:bg-pompeiiDark text-parchment border border-florentine text-xs sm:text-sm font-medium flex items-center gap-1.5 transition shadow cursor-pointer">
+                    <span id="iconToggleManual">📖</span>
+                    <span id="textToggleManual">收合教學手冊</span>
+                </button>
+
+                <!-- 按鈕 B：複製「頂部按鈕」嵌入碼 -->
+                <button onclick="copyTopButtonEmbedCode()" class="px-3 py-1.5 rounded-md bg-florentine/20 hover:bg-florentine/35 text-florentineLight border border-florentine text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer" title="一鍵複製可直接貼在任何 HTML 網頁 <body> 最上方的輕量按鈕程式碼">
+                    <span>📋</span>
+                    <span class="hidden sm:inline">複製「頂部按鈕」嵌入碼</span>
+                    <span class="sm:hidden">複製嵌入碼</span>
+                </button>
+
+                <!-- 按鈕 C：預覽實際嵌入效果 -->
+                <button onclick="toggleEmbedPreview()" id="btnPreviewEmbed" class="px-3 py-1.5 rounded-md bg-tuscan hover:bg-tuscan/85 text-parchment border border-florentine/80 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition shadow cursor-pointer">
+                    <span id="iconPreviewEmbed">👁️</span>
+                    <span id="textPreviewEmbed">預覽實際嵌入效果</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 章節快速跳轉導覽膠囊列 -->
+        <nav id="chapterNavPills" class="bg-parchmentDeep/95 text-walnut border-t border-florentine/40 px-3 py-1.5 overflow-x-auto">
+            <div class="max-w-6xl mx-auto flex items-center justify-start sm:justify-center gap-2 sm:gap-3 whitespace-nowrap text-xs font-serifBody font-bold">
+                <a href="#capitolo-1" class="px-3 py-1 rounded-full bg-white/80 hover:bg-pompeii hover:text-parchment border border-florentine/60 transition flex items-center gap-1">
+                    <span class="text-pompeii group-hover:text-parchment">I.</span> 內容建立
+                </a>
+                <a href="#capitolo-2" class="px-3 py-1 rounded-full bg-white/80 hover:bg-pompeii hover:text-parchment border border-florentine/60 transition flex items-center gap-1">
+                    <span class="text-pompeii">II.</span> 生成提示詞
+                </a>
+                <a href="#capitolo-3" class="px-3 py-1 rounded-full bg-white/80 hover:bg-pompeii hover:text-parchment border border-florentine/60 transition flex items-center gap-1">
+                    <span class="text-pompeii">III.</span> 本機整合
+                </a>
+                <a href="#capitolo-4" class="px-3 py-1 rounded-full bg-white/80 hover:bg-pompeii hover:text-parchment border border-florentine/60 transition flex items-center gap-1">
+                    <span class="text-pompeii">IV.</span> GitHub 上線
+                </a>
+                <button onclick="toggleEmbedPreview()" class="px-3 py-1 rounded-full bg-tuscan/15 hover:bg-tuscan hover:text-parchment text-tuscan border border-tuscan/40 transition flex items-center gap-1 cursor-pointer">
+                    <span>👁️</span> 預覽嵌入效果
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 自訂提示訊息框 (Toast Notification，取代 alert)                        -->
+    <!-- ===================================================================== -->
+    <div id="toastBanner" class="fixed bottom-5 right-5 z-[100] max-w-md transform translate-y-28 opacity-0 transition-all duration-300 bg-walnut text-parchment border-2 border-florentine px-4 py-3 rounded-xl shadow-2xl flex items-start gap-3">
+        <i class="fa-solid fa-circle-check text-florentineLight text-lg mt-0.5 shrink-0"></i>
+        <p id="toastText" class="text-xs sm:text-sm leading-relaxed font-medium"></p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 模式二：收合為「頂部按鈕模式」時的提示橫幅                             -->
+    <!-- ===================================================================== -->
+    <section id="collapsedBannerSection" class="hidden max-w-4xl mx-auto my-12 px-4">
+        <div class="renaissance-card rounded-2xl p-6 sm:p-10 text-center bg-gradient-to-b from-[#FFFDF9] to-parchmentDeep">
+            <div class="w-14 h-14 mx-auto mb-4 roman-arch-badge bg-pompeii border-2 border-florentine flex items-center justify-center text-florentineLight text-2xl shadow">
+                <i class="fa-solid fa-compress"></i>
+            </div>
+            <h2 class="font-serifDisplay text-xl sm:text-2xl font-bold text-walnut mb-3">
+                已切換為頂部按鈕模式！
+            </h2>
+            <p class="text-sm sm:text-base text-walnutMuted max-w-2xl mx-auto leading-relaxed mb-6">
+                將上方<strong>「📋 複製『頂部按鈕』嵌入碼」</strong>貼至您原本的個人網頁最上方，即可隨時點擊展開此教學。平時完全不干擾您原本的履歷與作品展示版面！
+            </p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="toggleManualMode()" class="px-5 py-2.5 rounded-lg bg-pompeii hover:bg-pompeiiDark text-parchment border border-florentine text-sm font-serifBody font-bold shadow transition cursor-pointer">
+                    📖 立即展開完整教學手冊
+                </button>
+                <button onclick="toggleEmbedPreview()" class="px-5 py-2.5 rounded-lg bg-tuscan hover:bg-tuscan/90 text-parchment border border-florentine/70 text-sm font-serifBody font-bold shadow transition cursor-pointer">
+                    👁️ 切換至「吳靜英個人履歷網頁」實際結合預覽
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 模式三：預覽實際嵌入效果（吳靜英個人履歷網頁背景 + 頂部懸浮教學按鈕）  -->
+    <!-- ===================================================================== -->
+    <section id="embedPreviewShowcase" class="hidden max-w-6xl mx-auto my-8 px-4 sm:px-6">
+        <!-- 說明提示框 -->
+        <div class="mb-5 bg-walnut text-parchment border border-florentine rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
+            <div class="flex items-start gap-3">
+                <span class="text-xl">🏛️</span>
+                <div class="text-xs sm:text-sm">
+                    <strong class="text-florentineLight block">實際嵌入情境模擬（Live Integration Preview）</strong>
+                    <span class="text-parchment/85">下方模擬您的個人履歷網頁。請試著點擊模擬網頁最上方的<strong>「📜 網頁生成與部署操作教學」</strong>按鈕，即可即時彈出完整教學視窗！</span>
+                </div>
+            </div>
+            <button onclick="toggleEmbedPreview()" class="px-3.5 py-1.5 rounded bg-pompeii hover:bg-pompeiiDark text-parchment border border-florentine text-xs font-bold shrink-0 cursor-pointer">
+                ✕ 結束預覽並返回手冊
+            </button>
+        </div>
+
+        <!-- 模擬瀏覽器外框 -->
+        <div class="border-2 border-walnut rounded-2xl overflow-hidden shadow-2xl bg-white">
+            <!-- 瀏覽器網址列 -->
+            <div class="bg-walnut/90 px-4 py-2 flex items-center gap-2 border-b border-florentine/40">
+                <span class="w-3 h-3 rounded-full bg-pompeii"></span>
+                <span class="w-3 h-3 rounded-full bg-florentine"></span>
+                <span class="w-3 h-3 rounded-full bg-tuscan"></span>
+                <div class="ml-3 flex-1 bg-walnut text-parchment/80 text-xs px-3 py-1 rounded-md font-mono truncate border border-florentine/30">
+                    https://jingying-wu.github.io/portfolio/index.html
+                </div>
+            </div>
+
+            <!-- 【關鍵示範】嵌入在個人網頁最上方的義式懸浮教學按鈕列 -->
+            <div class="bg-gradient-to-r from-[#2C221E] via-[#3D2E28] to-[#2C221E] text-parchment px-4 py-2.5 border-b-2 border-florentine flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-florentineLight font-serifDisplay font-bold">✦ ARS CREANDI</span>
+                    <span class="text-parchment/75 hidden sm:inline">| 創作者備忘快捷列（已嵌入個人網頁頂端）</span>
+                </div>
+                <button onclick="openModalManual()" class="px-3.5 py-1 rounded bg-pompeii hover:bg-pompeiiDark text-parchment border border-florentine text-xs font-serifBody font-bold flex items-center gap-1.5 shadow transition cursor-pointer animate-pulse hover:animate-none">
+                    <span>📜</span> 點此隨時查看：網頁生成與部署完整教學
+                </button>
+            </div>
+
+            <!-- 模擬原本的個人履歷網頁內容（以吳靜英自傳資料為範例） -->
+            <div class="bg-[#FAF8F5] text-walnut p-6 sm:p-10 space-y-8">
+                <!-- 履歷 Hero -->
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-florentine/40 pb-8">
+                    <div class="space-y-3 text-center md:text-left">
+                        <span class="inline-block px-3 py-1 rounded-full bg-tuscan/15 text-tuscan text-xs font-bold tracking-wider">
+                            航空物流 • 國際貿易 • 多語跨文化溝通
+                        </span>
+                        <h2 class="font-serifDisplay text-3xl sm:text-4xl font-extrabold text-walnut">
+                            吳靜英 <span class="text-lg font-normal text-walnutMuted font-serifBody">Jing-Ying Wu</span>
+                        </h2>
+                        <p class="text-sm sm:text-base text-walnutMuted max-w-2xl leading-relaxed">
+                            出生於緬甸的華人青年，擁有中、緬、英多語文化背景與工廠現場翻譯歷練。現於台灣<strong>遠雄自由貿易港口公司航代部門</strong>實習，致力將跨文化溝通力與航空貨運實務結合，朝專業國際航空物流人才邁進。
+                        </p>
+                        <div class="flex flex-wrap justify-center md:justify-start gap-2 pt-1">
+                            <span class="px-2.5 py-1 bg-parchmentDeep border border-florentine/50 rounded text-xs font-medium">✈️ 航空貨運與航代實務</span>
+                            <span class="px-2.5 py-1 bg-parchmentDeep border border-florentine/50 rounded text-xs font-medium">🌐 中／緬／英 跨文化翻譯</span>
+                            <span class="px-2.5 py-1 bg-parchmentDeep border border-florentine/50 rounded text-xs font-medium">🤝 跨國團隊協作與臨場應變</span>
+                        </div>
+                    </div>
+                    <div class="w-28 h-28 sm:w-32 sm:h-32 roman-arch-badge bg-parchmentDeep border-2 border-florentine flex flex-col items-center justify-center text-pompeii shadow-md shrink-0">
+                        <i class="fa-solid fa-plane-departure text-3xl mb-1"></i>
+                        <span class="text-[11px] font-serifDisplay font-bold text-walnut">AIR LOGISTICS</span>
+                    </div>
+                </div>
+
+                <!-- 履歷經歷摘要卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-xl border border-florentine/40 shadow-sm">
+                        <span class="text-xs font-bold text-pompeii">現職實習 • 台灣</span>
+                        <h3 class="font-serifBody font-bold text-base text-walnut mt-1">遠雄自由貿易港口公司</h3>
+                        <p class="text-xs text-walnutMuted mt-1 leading-relaxed">航代部門實習生｜接觸航空物流作業流程、貨物進出口文件與自由貿易港區國際運輸實務。</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-florentine/40 shadow-sm">
+                        <span class="text-xs font-bold text-tuscan">職場歷練 • 台灣</span>
+                        <h3 class="font-serifBody font-bold text-base text-walnut mt-1">大全聯 & 全聯福利中心</h3>
+                        <p class="text-xs text-walnutMuted mt-1 leading-relaxed">生鮮部門實習與門市工讀｜培養台灣企業職場紀律、時間管理、顧客服務與細心負責態度。</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-florentine/40 shadow-sm">
+                        <span class="text-xs font-bold text-florentine">語言專業 • 緬甸</span>
+                        <h3 class="font-serifBody font-bold text-base text-walnut mt-1">大型塑膠廠 現場翻譯</h3>
+                        <p class="text-xs text-walnutMuted mt-1 leading-relaxed">曾修讀大學英文系，於工廠擔任雙語翻譯，負責緊急資訊精準傳達與跨部門溝通協調。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 模式一：完整四章節教學手冊主體 (Main Manual Content)                  -->
+    <!-- ===================================================================== -->
+    <main id="manualFullBody" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
+
+        <!-- 古典卷首標題區 (Hero) -->
+        <section class="renaissance-card rounded-2xl p-7 sm:p-12 text-center bg-gradient-to-b from-[#FFFDF9] via-parchment to-parchmentDeep">
+            <div class="inline-flex items-center gap-2 px-4 py-1 mb-4 rounded-full border border-florentine bg-white/80 text-pompeii font-serifDisplay text-xs tracking-[0.22em] uppercase font-bold">
+                <span>✦</span> ARS CREANDI • GUIDA COMPLETA <span>✦</span>
+            </div>
+            <h1 class="font-serifDisplay text-3xl sm:text-5xl font-extrabold text-walnut tracking-tight leading-tight mb-3">
+                個人網頁生成與部署<br class="sm:hidden">完整操作教學
+            </h1>
+            <p class="font-serifBody italic text-sm sm:text-lg text-pompeii mb-5">
+                Dall'Idea alla Pubblicazione — 從資料盤點、AI 單一 HTML 生成到 GitHub 免費上線
+            </p>
+            <div class="italian-divider max-w-md mx-auto mb-5">
+                <i class="fa-solid fa-landmark text-sm"></i>
+            </div>
+            <p class="max-w-2xl mx-auto text-xs sm:text-base text-walnutMuted leading-relaxed">
+                這是一份專為日後製作個人履歷或作品集網頁設計的<strong>標準作業手冊（SOP）</strong>。不僅記錄每一個操作細節與提示詞模板，更可透過頁面最上方的控制列<strong>收合為頂部快捷按鈕</strong>，隨時嵌入您的個人網頁上方備查。
+            </p>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- CAPITOLO I｜第一步：網頁內容建立與資料搜尋方式                     -->
+        <!-- ================================================================= -->
+        <article id="capitolo-1" class="renaissance-card rounded-2xl p-6 sm:p-10 scroll-mt-28">
+            <!-- 羅馬柱式章節標頭 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-florentine/50 pb-4 mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-14 roman-arch-badge bg-pompeii text-florentineLight font-serifDisplay font-bold text-2xl flex items-center justify-center border-2 border-florentine shadow shrink-0">
+                        I
+                    </div>
+                    <div>
+                        <span class="text-xs font-serifDisplay uppercase tracking-[0.2em] text-pompeii font-bold block">Capitolo I • 第一步</span>
+                        <h2 class="font-serifDisplay text-2xl sm:text-3xl font-bold text-walnut">網頁內容建立與資料搜尋方式</h2>
+                    </div>
+                </div>
+                <span class="text-xs italic font-serifBody text-walnutMuted bg-parchmentDeep px-3 py-1 rounded-full border border-florentine/40 self-start sm:self-center">
+                    La Raccolta dei Contenuti
+                </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-walnutMuted leading-relaxed mb-6">
+                AI 雖然能快速寫出程式碼，但網頁是否具有說服力，取決於我們提供的<strong>個人核心素材</strong>。以手邊的<strong>《吳靜英自傳》</strong>為實際範例，建議先將資料拆解為以下四大結構：
+            </p>
+
+            <!-- 資料盤點四大結構卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-7">
+                <!-- 結構 1 -->
+                <div class="bg-parchment border border-florentine/60 rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-serifBody font-bold text-base sm:text-lg text-walnut">
+                            <span class="text-pompeii mr-1.5">01.</span> 個人品牌定位（Hero 焦點區）
+                        </h3>
+                        <i class="fa-solid fa-crown text-florentine"></i>
+                    </div>
+                    <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed mb-2">
+                        用 3 秒鐘讓訪客記住你的核心背景與目標。
+                    </p>
+                    <div class="bg-white/90 p-3 rounded-lg border border-florentine/30 text-xs text-walnut space-y-1">
+                        <strong class="text-pompeii block">📌 自傳提煉範例：</strong>
+                        <p>「吳靜英｜來自緬甸的跨文化華人青年，具備中／緬／英多語溝通力，現於遠雄自由貿易港口航代部門實習，專注航空貨運與國際物流發展。」</p>
+                    </div>
+                </div>
+
+                <!-- 結構 2 -->
+                <div class="bg-parchment border border-florentine/60 rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-serifBody font-bold text-base sm:text-lg text-walnut">
+                            <span class="text-pompeii mr-1.5">02.</span> 核心能力與多語優勢（Skills）
+                        </h3>
+                        <i class="fa-solid fa-language text-tuscan"></i>
+                    </div>
+                    <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed mb-2">
+                        將長篇敘述轉化為視覺化的「能力標籤與具體實績」。
+                    </p>
+                    <div class="bg-white/90 p-3 rounded-lg border border-florentine/30 text-xs text-walnut space-y-1">
+                        <strong class="text-tuscan block">📌 自傳提煉範例：</strong>
+                        <p>• <strong>跨文化語言溝通：</strong>大學英文系背景、緬甸工廠雙語現場翻譯、緊急資訊精準傳達。<br>• <strong>職場適應與紀律：</strong>跨國生活適應力、時間管理、細心負責與團隊協作。</p>
+                    </div>
+                </div>
+
+                <!-- 結構 3 -->
+                <div class="bg-parchment border border-florentine/60 rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-serifBody font-bold text-base sm:text-lg text-walnut">
+                            <span class="text-pompeii mr-1.5">03.</span> 學經歷時間軸（Experience）
+                        </h3>
+                        <i class="fa-solid fa-timeline text-pompeii"></i>
+                    </div>
+                    <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed mb-2">
+                        依照「由近到遠」或「成長脈絡」條列經歷與收穫。
+                    </p>
+                    <div class="bg-white/90 p-3 rounded-lg border border-florentine/30 text-xs text-walnut space-y-1">
+                        <strong class="text-pompeii block">📌 自傳提煉範例：</strong>
+                        <p>1. <strong>遠雄自由貿易港口公司（航代部門實習）：</strong>航空物流、貨物運輸與進出口作業流程。<br>2. <strong>台灣大全聯＆全聯福利中心（實習／工讀）：</strong>生鮮部門實務、服務顧客與企業規範。<br>3. <strong>緬甸大塑膠廠（現場翻譯）：</strong>跨部門雙語溝通與突發狀況冷靜應對。</p>
+                    </div>
+                </div>
+
+                <!-- 結構 4 -->
+                <div class="bg-parchment border border-florentine/60 rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-serifBody font-bold text-base sm:text-lg text-walnut">
+                            <span class="text-pompeii mr-1.5">04.</span> 未來展望與聯絡方式（Vision & Contact）
+                        </h3>
+                        <i class="fa-solid fa-compass text-florentine"></i>
+                    </div>
+                    <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed mb-2">
+                        明確指出期望職缺方向，並附上好聯絡的管道。
+                    </p>
+                    <div class="bg-white/90 p-3 rounded-lg border border-florentine/30 text-xs text-walnut space-y-1">
+                        <strong class="text-florentine block">📌 自傳提煉範例：</strong>
+                        <p>• <strong>職涯方向：</strong>航空貨運、物流管理、國際運輸、航運代理與客戶服務。<br>• <strong>聯絡欄位：</strong>Email 信箱、LinkedIn 檔案、可面試/實習地點（如桃園航空城/雙北地區）。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 網路資料與靈感搜尋技巧 -->
+            <div class="bg-parchmentDeep border border-florentine rounded-xl p-5 mb-6">
+                <h3 class="font-serifBody font-bold text-base sm:text-lg text-walnut mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass text-pompeii"></i> 網路資料與視覺素材搜尋技巧
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-walnutMuted">
+                    <div class="bg-white/85 p-4 rounded-lg border border-florentine/40">
+                        <strong class="text-pompeii block mb-1.5">🔍 1. 搜尋產業關鍵字，讓履歷用語更專業：</strong>
+                        <p class="leading-relaxed">
+                            在搜尋引擎或人力銀行（104、LinkedIn）搜尋目標領域的職務描述，例如輸入：<code class="bg-parchment px-1.5 py-0.5 rounded border text-walnut">「航空貨運作業流程」、「自由貿易港區 航代實習」、「Air Cargo Operations 關鍵字」</code>，把常見的專業術語（如：進出口報關文件、提單處理 AWB、貨物追蹤）自然融入你的實習描述中。
+                        </p>
+                    </div>
+                    <div class="bg-white/85 p-4 rounded-lg border border-florentine/40">
+                        <strong class="text-tuscan block mb-1.5">🖼️ 2. 尋找免費可商用無版權圖片庫：</strong>
+                        <p class="leading-relaxed">
+                            若網頁需要背景或插圖，可至 <strong>Unsplash</strong> 或 <strong>Pexels</strong> 搜尋英文關鍵字：如 <code class="bg-parchment px-1.5 py-0.5 rounded border text-walnut">cargo airplane logistics</code>（航空物流）、<code class="bg-parchment px-1.5 py-0.5 rounded border text-walnut">italian renaissance architecture</code>（文藝復興建築紋理），或直接請 AI 使用 <strong>SVG 向量圖示</strong>繪製，永不失效！
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第一章自我檢查清單 -->
+            <div class="bg-tuscan/10 border border-tuscan/40 rounded-xl p-4">
+                <h4 class="font-serifBody font-bold text-sm text-tuscan mb-2.5 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check"></i> 第一步自我檢查清單（勾選進度自動儲存）
+                </h4>
+                <div class="space-y-2 text-xs sm:text-sm text-walnut">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" data-check-id="c1-1" class="sop-checkbox w-4 h-4 accent-pompeii rounded">
+                        <span>已整理好個人自傳的四大重點（定位、語言/核心技能、學經歷、未來職涯目標）。</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" data-check-id="c1-2" class="sop-checkbox w-4 h-4 accent-pompeii rounded">
+                        <span>已確認要放在網頁上的聯絡資訊（如 Email、預計求職產業關鍵字）。</span>
+                    </label>
+                </div>
+            </div>
+        </article>
+
+        <!-- ================================================================= -->
+        <!-- CAPITOLO II｜第二步：單一 HTML 網頁生成的萬用提示詞（Prompt）      -->
+        <!-- ================================================================= -->
+        <article id="capitolo-2" class="renaissance-card rounded-2xl p-6 sm:p-10 scroll-mt-28">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-florentine/50 pb-4 mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-14 roman-arch-badge bg-pompeii text-florentineLight font-serifDisplay font-bold text-2xl flex items-center justify-center border-2 border-florentine shadow shrink-0">
+                        II
+                    </div>
+                    <div>
+                        <span class="text-xs font-serifDisplay uppercase tracking-[0.2em] text-pompeii font-bold block">Capitolo II • 第二步</span>
+                        <h2 class="font-serifDisplay text-2xl sm:text-3xl font-bold text-walnut">單一 HTML 網頁生成的萬用提示詞</h2>
+                    </div>
+                </div>
+                <span class="text-xs italic font-serifBody text-walnutMuted bg-parchmentDeep px-3 py-1 rounded-full border border-florentine/40 self-start sm:self-center">
+                    I Prompt d'Oro
+                </span>
+            </div>
+
+            <!-- 單一 HTML 優勢說明 -->
+            <div class="bg-pompeii/10 border-l-4 border-pompeii p-4 rounded-r-xl mb-7">
+                <h3 class="font-serifBody font-bold text-base text-pompeii mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i> 為何堅持採用「單一 HTML 檔案（Single-File HTML）」？
+                </h3>
+                <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed">
+                    將 HTML 結構、Tailwind CSS 樣式與 JavaScript 互動功能全部寫在同一個 <strong><code>index.html</code></strong> 檔案中：<strong>不需架設伺服器、不需安裝任何開發套件、在手機與電腦雙擊即可離線開啟、不易發生外部路徑破圖</strong>，也是上傳至 <strong>GitHub Pages</strong> 最穩定、零出錯的黃金架構。
+                </p>
+            </div>
+
+            <!-- 模板 A -->
+            <div class="bg-parchmentDeep border border-florentine rounded-xl p-5 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="px-2 py-0.5 bg-pompeii text-parchment text-[11px] font-bold rounded mr-1.5">模板 A</span>
+                        <strong class="font-serifBody text-sm sm:text-base text-walnut">從零生成個人履歷網頁提示詞（可直接搭配自傳貼給 AI）</strong>
+                    </div>
+                    <button onclick="copyPromptBlock('prompt-template-a', this)" class="px-3.5 py-1.5 rounded-lg bg-pompeii hover:bg-pompeiiDark text-parchment text-xs font-bold flex items-center gap-1.5 shadow transition cursor-pointer">
+                        <span>📋</span> <span>一鍵複製模板 A</span>
+                    </button>
+                </div>
+                <pre id="prompt-template-a" class="bg-[#2C221E] text-[#F8F5EE] p-4 rounded-lg text-xs sm:text-sm overflow-x-auto font-mono leading-relaxed whitespace-pre-wrap">請根據我下方提供的【個人自傳資料】，為我設計並生成一個完整、可獨立運行的「個人履歷與作品集網頁」。
+
+【技術強制規範（單一 HTML 架構）】
+1. 必須將所有 HTML、CSS（請引入 Tailwind CSS CDN）與 JavaScript 互動邏輯寫在「同一個 index.html 檔案」中，不可拆分成多個檔案。
+2. 具備完整的 RWD 響應式設計，確保在手機、平板、桌機瀏覽時版面精緻且無水平捲軸。
+3. 互動效果：頂部固定導覽列（支援平滑捲動）、經歷卡片懸浮微幅上浮光影、聯絡資訊一鍵複製功能（請使用自訂美觀的提示框，嚴禁使用瀏覽器原生 alert()）。
+4. 圖片與圖示請使用 Font Awesome 圖示或內嵌 SVG 繪製，確保任何環境下都不會破圖。
+
+【視覺與美學風格】
+- 風格定位：融合義大利古典文藝復興美學與現代專業履歷排版。
+- 色彩計畫：羊皮紙暖米白背景 (#F8F5EE)、龐貝磚紅 (#9E3B33)、佛羅倫斯金黃 (#C59B27)、托斯卡納橄欖綠 (#4A5D4E)、深胡桃木棕文字 (#2C221E)。
+- 字體搭配：引入 Google Fonts 的 Cinzel、Playfair Display 與 Noto Serif TC。
+
+【個人自傳資料（請幫我提煉為結構化區塊：Hero 焦點簡介、核心語言與專業能力、學經歷時間軸、未來職涯展望、聯絡方式）】
+（在此貼上你的自傳全文，例如吳靜英的成長背景、緬甸大塑膠廠翻譯、大全聯與全聯實習、遠雄自由貿易港口航代部門航空物流實習等內容...）</pre>
+            </div>
+
+            <!-- 模板 B -->
+            <div class="bg-parchmentDeep border border-florentine rounded-xl p-5 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="px-2 py-0.5 bg-tuscan text-parchment text-[11px] font-bold rounded mr-1.5">模板 B</span>
+                        <strong class="font-serifBody text-sm sm:text-base text-walnut">生成「頂部懸浮教學按鈕」並合併進原網頁的提示詞</strong>
+                    </div>
+                    <button onclick="copyPromptBlock('prompt-template-b', this)" class="px-3.5 py-1.5 rounded-lg bg-walnut hover:bg-pompeii text-florentineLight border border-florentine text-xs font-bold flex items-center gap-1.5 shadow transition cursor-pointer">
+                        <span>📋</span> <span>一鍵複製模板 B</span>
+                    </button>
+                </div>
+                <pre id="prompt-template-b" class="bg-[#2C221E] text-[#F8F5EE] p-4 rounded-lg text-xs sm:text-sm overflow-x-auto font-mono leading-relaxed whitespace-pre-wrap">請幫我在現有的個人網頁 HTML 程式碼最上方（&lt;body&gt; 開頭處），加入一個「固定在頂部的義式古典懸浮按鈕列」。
+要求如下：
+1. 保持單一 HTML 檔案結構，不影響我原本網頁的樣式與排版。
+2. 頂部按鈕列採用深胡桃木棕 (#2C221E) 底色與佛羅倫斯金黃 (#C59B27) 邊框，右側放置一個龐貝磚紅 (#9E3B33) 按鈕「📜 網頁製作與部署操作手冊」。
+3. 當我點擊該按鈕時，會開啟我同資料夾中的教學網頁（或彈出內嵌的教學視窗），讓我日後隨時可以查閱網頁生成提示詞與 GitHub 上傳步驟。
+4. 請輸出合併後的完整單一 HTML 程式碼。</pre>
+            </div>
+
+            <!-- 第二章自我檢查清單 -->
+            <div class="bg-tuscan/10 border border-tuscan/40 rounded-xl p-4">
+                <h4 class="font-serifBody font-bold text-sm text-tuscan mb-2.5 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check"></i> 第二步自我檢查清單
+                </h4>
+                <div class="space-y-2 text-xs sm:text-sm text-walnut">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" data-check-id="c2-1" class="sop-checkbox w-4 h-4 accent-pompeii rounded">
+                        <span>已複製「模板 A」並填入個人自傳資料，請 AI 生成完整的單一 HTML 程式碼。</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" data-check-id="c2-2" class="sop-checkbox w-4 h-4 accent-pompeii rounded">
+                        <span>已確認 AI 輸出的程式碼開頭為 <code>&lt;!DOCTYPE html&gt;</code> 且結尾為 <code>&lt;/html&gt;</code>（無中間省略）。</span>
+                    </label>
+                </div>
+            </div>
+        </article>
+
+        <!-- ================================================================= -->
+        <!-- CAPITOLO III｜第三步：本機測試、微調與按鈕整合方式                  -->
+        <!-- ================================================================= -->
+        <article id="capitolo-3" class="renaissance-card rounded-2xl p-6 sm:p-10 scroll-mt-28">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-florentine/50 pb-4 mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-14 roman-arch-badge bg-pompeii text-florentineLight font-serifDisplay font-bold text-2xl flex items-center justify-center border-2 border-florentine shadow shrink-0">
+                        III
+                    </div>
+                    <div>
+                        <span class="text-xs font-serifDisplay uppercase tracking-[0.2em] text-pompeii font-bold block">Capitolo III • 第三步</span>
+                        <h2 class="font-serifDisplay text-2xl sm:text-3xl font-bold text-walnut">本機測試、微調與按鈕整合方式</h2>
+                    </div>
+                </div>
+                <span class="text-xs italic font-serifBody text-walnutMuted bg-parchmentDeep px-3 py-1 rounded-full border border-florentine/40 self-start sm:self-center">
+                    Verifica ed Integrazione
+                </span>
+            </div>
+
+            <!-- 存檔與預覽兩大重點 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-7">
+                <div class="bg-parchment border border-florentine/60 rounded-xl p-5">
+                    <h3 class="font-serifBody font-bold text-base sm:text-lg text-walnut mb-2 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-florentine text-walnut text-xs font-bold flex items-center justify-center">1</span>
+                        正確存成 <code>index.html</code>（避開常見陷阱）
+                    </h3>
+                    <ul class="text-xs sm:text-sm text-walnutMuted space-y-2 leading-relaxed">
+                        <li>• 在電腦建立專屬資料夾（例如 <code>my-portfolio</code>）。</li>
+                        <li>• 使用 <strong>VS Code</strong> 或 Windows <strong>記事本</strong>貼上程式碼，點選「另存新檔」。</li>
+                        <li>• <strong class="text-pompeii">關鍵細節：</strong>存檔類型請選「所有檔案 (*.*)」，檔名輸入全小寫 <strong><code>index.html</code></strong>（切勿存成 <code>index.html.txt</code>），編碼務必選擇 <strong>UTF-8</strong> 避免中文亂碼。</li>
+                    </ul>
+                </div>
+
+                <div class="bg-parchment border border-florentine/60 rounded-xl p-5">
+                    <h3 class="font-serifBody font-bold text-base sm:text-lg text-walnut mb-2 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-florentine text-walnut text-xs font-bold flex items-center justify-center">2</span>
+                        瀏覽器雙擊預覽與手機版測試
+                    </h3>
+                    <ul class="text-xs sm:text-sm text-walnutMuted space-y-2 leading-relaxed">
+                        <li>• 對著 <code>index.html</code> 點兩下，用 Chrome 或 Edge 開啟檢視畫面。</li>
+                        <li>• 按鍵盤 <kbd class="px-1.5 py-0.5 bg-white border border-florentine rounded text-xs font-mono">F12</kbd> 開啟開發者工具，點擊左上角「手機/平板圖示（Toggle device toolbar）」，檢查手機畫面文字是否清晰、按鈕是否好點擊。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 兩種按鈕整合方式比較 -->
+            <div class="bg-parchmentDeep border-2 border-florentine rounded-xl p-5 sm:p-6 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 bg-pompeii text-parchment text-xs rounded font-bold mb-1">雙軌整合指南</span>
+                        <h3 class="font-serifBody font-bold text-lg text-walnut">如何將本教學網頁與原本的個人網頁結合？</h3>
+                    </div>
+                    <button onclick="copyTopButtonEmbedCode()" class="px-3.5 py-1.5 rounded-lg bg-pompeii hover:bg-pompeiiDark text-parchment text-xs font-bold flex items-center gap-1.5 shadow transition cursor-pointer">
+                        <span>📋</span> <span>複製下方頂部按鈕嵌入碼</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 text-xs sm:text-sm">
+                    <div class="bg-white/90 p-4 rounded-lg border border-florentine/50">
+                        <strong class="text-pompeii block text-sm mb-1">方法一：雙檔案連結法（最推薦、好維護）</strong>
+                        <p class="text-walnutMuted leading-relaxed">
+                            將您的個人網頁存為 <code>index.html</code>，本教學網頁存為 <strong><code>guide.html</code></strong>，兩個檔案放在同一個資料夾（一起上傳到 GitHub）。接著把下方這段「頂部按鈕程式碼」貼在 <code>index.html</code> 的 <code>&lt;body&gt;</code> 最上方，點擊按鈕就會在新分頁開啟完整教學手冊！
+                        </p>
+                    </div>
+                    <div class="bg-white/90 p-4 rounded-lg border border-florentine/50">
+                        <strong class="text-tuscan block text-sm mb-1">方法二：直接將本頁頂部列嵌入單一檔案</strong>
+                        <p class="text-walnutMuted leading-relaxed">
+                            使用本頁面頂端的<strong>「👁️ 預覽實際嵌入效果」</strong>功能，或使用上方「模板 B」提示詞，請 AI 將這組義式懸浮按鈕與彈窗面板直接合併進您原本的 <code>index.html</code> 頂端，實現單一檔案內的即時展開與收合。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 可複製的頂部按鈕嵌入碼 -->
+                <pre id="topButtonSnippetCode" class="bg-[#2C221E] text-[#F8F5EE] p-4 rounded-lg text-xs overflow-x-auto font-mono leading-relaxed whitespace-pre-wrap">&lt;!-- 🇮🇹 義式文藝復興風格：網頁生成與部署操作手冊頂部按鈕（貼在原本個人網頁 &lt;body&gt; 最上方） --&gt;
+&lt;div style="position:sticky; top:0; z-index:9999; background:linear-gradient(90deg,#2C221E,#3B2D27,#2C221E); border-bottom:2px solid #C59B27; padding:8px 16px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-family:'Noto Serif TC',serif; box-shadow:0 4px 14px rgba(44,34,30,0.2);"&gt;
+  &lt;div style="display:flex; align-items:center; gap:8px; color:#E5C66B; font-size:13px; font-weight:bold; letter-spacing:0.5px;"&gt;
+    &lt;span&gt;🇮🇹&lt;/span&gt;
+    &lt;span&gt;ARS CREANDI • 創作者備忘導覽列&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;a href="guide.html" target="_blank" style="background:#9E3B33; color:#F8F5EE; border:1px solid #C59B27; padding:5px 14px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:bold; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(0,0,0,0.25); transition:0.2s;" onmouseover="this.style.background='#7D2C25'" onmouseout="this.style.background='#9E3B33'"&gt;
+    &lt;span&gt;📜&lt;/span&gt; &lt;span&gt;開啟網頁生成與部署操作教學&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/div&gt;</pre>
+            </div>
+
+            <!-- 第三章自我檢查清單 -->
+            <div class="bg-tuscan/10 border border-tuscan/40 rounded-xl p-4">
+                <h4 class="font-serifBody font-bold text-sm text-tuscan mb-2.5 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check"></i> 第三步自我檢查清單
+                </h4>
+                <div class="space-y-2 text-xs sm:text-sm text-walnut">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" data-check-id="c3-1" class="sop-checkbox w-4 h-4 accent-pompeii rounded">
+                        <span>已在本機瀏覽器雙擊開啟 <code>index.html</code> 並確認電腦與手機版面皆正常。</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" data-check-id="c3-2" class="sop-checkbox w-4 h-4 accent-pompeii rounded">
+                        <span>已將本教學檔存為 <code>guide.html</code> 並成功把頂部按鈕連結嵌入個人網頁上方。</span>
+                    </label>
+                </div>
+            </div>
+        </article>
+
+        <!-- ================================================================= -->
+        <!-- CAPITOLO IV｜第四步：上傳至 GitHub 並免費發佈上線（GitHub Pages）    -->
+        <!-- ================================================================= -->
+        <article id="capitolo-4" class="renaissance-card rounded-2xl p-6 sm:p-10 scroll-mt-28">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-florentine/50 pb-4 mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-14 roman-arch-badge bg-pompeii text-florentineLight font-serifDisplay font-bold text-2xl flex items-center justify-center border-2 border-florentine shadow shrink-0">
+                        IV
+                    </div>
+                    <div>
+                        <span class="text-xs font-serifDisplay uppercase tracking-[0.2em] text-pompeii font-bold block">Capitolo IV • 第四步</span>
+                        <h2 class="font-serifDisplay text-2xl sm:text-3xl font-bold text-walnut">上傳至 GitHub 並免費發佈上線</h2>
+                    </div>
+                </div>
+                <span class="text-xs italic font-serifBody text-walnutMuted bg-parchmentDeep px-3 py-1 rounded-full border border-florentine/40 self-start sm:self-center">
+                    GitHub Pages in 6 Passi
+                </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-walnutMuted leading-relaxed mb-7">
+                透過 <strong>GitHub Pages</strong>，完全不需要輸入任何指令，只要在網頁上拖曳檔案，5 分鐘內就能免費獲得專屬的公開個人網址（附帶 HTTPS 安全憑證），可直接放進履歷表或 LinkedIn 中！
+            </p>
+
+            <!-- 6 步驟圖解式流程卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+                <!-- Step 1 -->
+                <div class="bg-parchment border border-florentine/70 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded bg-walnut text-florentineLight font-serifDisplay text-xs font-bold">STEP 1</span>
+                            <i class="fa-brands fa-github text-xl text-walnut"></i>
+                        </div>
+                        <h3 class="font-serifBody font-bold text-base text-walnut mb-2">註冊並登入 GitHub 帳號</h3>
+                        <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed">
+                            前往 <a href="https://github.com" target="_blank" class="text-pompeii underline font-bold">github.com</a> 登入或點擊 Sign up 免費註冊。建議英文帳號名稱（Username）簡潔專業，因為它將出現在您的公開網址中。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-florentine/30 text-[11px] text-tuscan font-bold">
+                        ✓ 帳號準備就緒
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-parchment border border-florentine/70 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded bg-walnut text-florentineLight font-serifDisplay text-xs font-bold">STEP 2</span>
+                            <i class="fa-solid fa-folder-plus text-xl text-pompeii"></i>
+                        </div>
+                        <h3 class="font-serifBody font-bold text-base text-walnut mb-2">建立新的儲存庫（New Repository）</h3>
+                        <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed">
+                            點擊右上角 <code class="bg-white px-1 border rounded">+</code> → <strong>New repository</strong>。輸入專案名稱（例如 <code>portfolio</code> 或 <code>帳號.github.io</code>），權限務必勾選 <strong>Public（公開）</strong>，最後點擊綠色按鈕 <strong>Create repository</strong>。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-florentine/30 text-[11px] text-pompeii font-bold">
+                        ⚠️ 務必勾選 Public 才能免費部署
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-parchment border border-florentine/70 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded bg-walnut text-florentineLight font-serifDisplay text-xs font-bold">STEP 3</span>
+                            <i class="fa-solid fa-cloud-arrow-up text-xl text-tuscan"></i>
+                        </div>
+                        <h3 class="font-serifBody font-bold text-base text-walnut mb-2">拖曳上傳網頁檔案</h3>
+                        <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed">
+                            在新建的儲存庫頁面點擊藍字 <strong>uploading an existing file</strong>（或右上角 <code>Add file</code> → <code>Upload files</code>），將電腦裡的 <strong><code>index.html</code></strong> 與 <strong><code>guide.html</code></strong> 直接拖曳進虛線框內。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-florentine/30 text-[11px] text-walnut font-bold">
+                        📌 確認首頁檔名為全小寫 index.html
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="bg-parchment border border-florentine/70 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded bg-walnut text-florentineLight font-serifDisplay text-xs font-bold">STEP 4</span>
+                            <i class="fa-solid fa-code-commit text-xl text-florentine"></i>
+                        </div>
+                        <h3 class="font-serifBody font-bold text-base text-walnut mb-2">提交變更（Commit changes）</h3>
+                        <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed">
+                            等待檔案進度條跑完後，滑動到頁面最下方「Commit changes」區塊，在第一欄輸入簡單備註（例如 <code>Initial commit</code>），接著點擊綠色按鈕 <strong>Commit changes</strong> 正式存入儲存庫。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-florentine/30 text-[11px] text-tuscan font-bold">
+                        ✓ 檔案已安全儲存於雲端
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="bg-parchment border border-florentine/70 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded bg-walnut text-florentineLight font-serifDisplay text-xs font-bold">STEP 5</span>
+                            <i class="fa-solid fa-gears text-xl text-pompeii"></i>
+                        </div>
+                        <h3 class="font-serifBody font-bold text-base text-walnut mb-2">開啟 GitHub Pages 免費代管</h3>
+                        <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed">
+                            點擊儲存庫上方導覽列最右側的 <strong>Settings</strong> → 左側選單點選 <strong>Pages</strong> → 在「Build and deployment」下方的 <strong>Branch</strong> 選單中，將 <code>None</code> 改選為 <strong><code>main</code></strong>（右側保持 <code>/ (root)</code>）→ 點擊 <strong>Save</strong>。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-florentine/30 text-[11px] text-pompeii font-bold">
+                        ⚙️ 設定 Branch 為 main 並儲存
+                    </div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="bg-parchment border-2 border-pompeii/70 rounded-xl p-5 flex flex-col justify-between shadow-md">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded bg-pompeii text-parchment font-serifDisplay text-xs font-bold">STEP 6</span>
+                            <i class="fa-solid fa-globe text-xl text-pompeii"></i>
+                        </div>
+                        <h3 class="font-serifBody font-bold text-base text-pompeii mb-2">取得專屬公開網址並分享！</h3>
+                        <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed">
+                            等待約 <strong>1～2 分鐘</strong>讓系統自動發佈，重新整理 Pages 頁面，上方即會出現橫幅：<strong>"Your site is live at https://你的帳號.github.io/portfolio/"</strong>，點擊 <strong>Visit site</strong> 即可將網址複製放進履歷！
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-pompeii/30 text-[11px] text-pompeii font-bold">
+                        🎉 恭喜完成網站部署上線！
+                    </div>
+                </div>
+            </div>
+
+            <!-- 常見排錯小錦囊 (FAQ) -->
+            <div class="bg-parchmentDeep border border-florentine rounded-xl p-5 mb-6">
+                <h3 class="font-serifBody font-bold text-base sm:text-lg text-walnut mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-kit-medical text-pompeii"></i> 常見排錯小錦囊（FAQ）
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="bg-white/90 p-4 rounded-lg border border-florentine/40">
+                        <strong class="text-pompeii block mb-1">❓ 出現 404 Not Found 找不到網頁怎麼辦？</strong>
+                        <p class="text-walnutMuted leading-relaxed">
+                            1. 檢查上傳的檔名是否為<strong>全小寫 <code>index.html</code></strong>（不可寫成 <code>Index.html</code> 或中文檔名）。<br>
+                            2. 確認 <code>index.html</code> 是直接放在儲存庫最外層根目錄，而不是包在資料夾裡面。
+                        </p>
+                    </div>
+                    <div class="bg-white/90 p-4 rounded-lg border border-florentine/40">
+                        <strong class="text-tuscan block mb-1">❓ 重新上傳更新內容後，網頁畫面沒變怎麼辦？</strong>
+                        <p class="text-walnutMuted leading-relaxed">
+                            1. GitHub Pages 重新部署需要約 <strong>30～60 秒</strong>（可到儲存庫上方的 <code>Actions</code> 分頁查看綠燈是否亮起）。<br>
+                            2. 瀏覽器會暫存舊畫面，請按 <kbd class="px-1 bg-parchment border rounded">Ctrl + Shift + R</kbd>（Mac 為 <kbd class="px-1 bg-parchment border rounded">Cmd + Shift + R</kbd>）強制重新整理。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第四章自我檢查清單 -->
+            <div class="bg-tuscan/10 border border-tuscan/40 rounded-xl p-4">
+                <h4 class="font-serifBody font-bold text-sm text-tuscan mb-2.5 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check"></i> 第四步自我檢查清單（最終確認）
+                </h4>
+                <div class="space-y-2 text-xs sm:text-sm text-walnut">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" data-check-id="c4-1" class="sop-checkbox w-4 h-4 accent-pompeii rounded">
+                        <span>已建立 Public 公開儲存庫並成功 Commit 上傳 <code>index.html</code>（與 <code>guide.html</code>）。</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" data-check-id="c4-2" class="sop-checkbox w-4 h-4 accent-pompeii rounded">
+                        <span>已在 Settings → Pages 設定 Branch 為 <code>main</code> 並取得公開網址，確認手機與電腦皆可正常瀏覽。</span>
+                    </label>
+                </div>
+            </div>
+        </article>
+
+        <!-- 古典結語頁尾 -->
+        <footer class="text-center py-6 text-walnutMuted text-xs sm:text-sm">
+            <div class="italian-divider max-w-xs mx-auto mb-3">
+                <i class="fa-solid fa-feather-pointed"></i>
+            </div>
+            <p class="font-serifDisplay font-bold tracking-widest text-walnut mb-1">
+                ARS LONGA, VITA BREVIS • 藝術長存，人生美好
+            </p>
+            <p class="font-serifBody">個人網頁生成與部署完整操作教學（SOP）• 隨時點擊頂部按鈕收合或嵌入您的作品集</p>
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- Modal 彈窗：在「預覽實際嵌入效果」中點擊模擬按鈕時彈出完整手冊        -->
+    <!-- ===================================================================== -->
+    <div id="manualModalOverlay" class="fixed inset-0 z-[80] hidden bg-walnut/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-parchment border-2 border-florentine rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal 標頭 -->
+            <div class="bg-walnut text-parchment px-5 py-3.5 border-b-2 border-florentine flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span>🇮🇹</span>
+                    <h3 class="font-serifDisplay font-bold text-sm sm:text-base text-florentineLight">
+                        網頁製作與部署操作手冊（快速彈窗檢視）
+                    </h3>
+                </div>
+                <button onclick="closeModalManual()" class="px-3 py-1 rounded bg-pompeii hover:bg-pompeiiDark text-parchment border border-florentine text-xs font-bold cursor-pointer">
+                    ✕ 關閉視窗返回履歷
+                </button>
+            </div>
+            <!-- Modal 內容區（動態複製主教學重點或引導返回完整模式） -->
+            <div id="modalBodyContainer" class="p-5 sm:p-8 overflow-y-auto space-y-6 text-sm text-walnut">
+                <div class="bg-parchmentDeep border border-florentine rounded-xl p-4">
+                    <h4 class="font-serifBody font-bold text-base text-pompeii mb-1">✨ 這就是您將按鈕放在個人網頁上方的即時呼叫體驗！</h4>
+                    <p class="text-xs sm:text-sm text-walnutMuted leading-relaxed">
+                        當您日後需要修改履歷或製作新網頁時，只要點擊個人網頁最上方的按鈕，就能隨時叫出這份操作手冊。以下為四步驟核心速查：
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-xl border border-florentine/60">
+                        <strong class="text-pompeii font-serifDisplay block mb-1">Capitolo I • 內容盤點</strong>
+                        <p class="text-xs text-walnutMuted leading-relaxed">整理自傳四大區塊：Hero 焦點定位、多語與專業技能標籤、學經歷時間軸（遠雄航代實習、全聯、緬甸翻譯）、未來職涯目標。</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-florentine/60">
+                        <strong class="text-pompeii font-serifDisplay block mb-1">Capitolo II • 單一 HTML 提示詞</strong>
+                        <p class="text-xs text-walnutMuted leading-relaxed">要求 AI 將 HTML + Tailwind CSS + JS 寫在同一個 <code>index.html</code> 內，指定文藝復興配色與 RWD 響應式排版。</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-florentine/60">
+                        <strong class="text-pompeii font-serifDisplay block mb-1">Capitolo III • 本機存檔與整合</strong>
+                        <p class="text-xs text-walnutMuted leading-relaxed">使用 UTF-8 編碼存為全小寫 <code>index.html</code>，雙擊瀏覽器按 F12 檢查手機版面，並將本手冊存為 <code>guide.html</code> 連結。</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-florentine/60">
+                        <strong class="text-pompeii font-serifDisplay block mb-1">Capitolo IV • GitHub Pages 上線</strong>
+                        <p class="text-xs text-walnutMuted leading-relaxed">建立 Public 儲存庫 → 拖曳上傳 <code>index.html</code> → Commit changes → Settings → Pages → Branch 選 <code>main</code> 儲存即可獲得公開網址。</p>
+                    </div>
+                </div>
+                <div class="text-center pt-2">
+                    <button onclick="closeModalManual(); toggleEmbedPreview();" class="px-5 py-2.5 rounded-lg bg-pompeii hover:bg-pompeiiDark text-parchment border border-florentine text-xs sm:text-sm font-bold shadow cursor-pointer">
+                        📖 切換回「完整教學手冊」複製完整提示詞
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JavaScript 互動邏輯與狀態管理                                         -->
+    <!-- ===================================================================== -->
+    <script>
+        let isManualExpanded = true;
+        let isPreviewActive = false;
+
+        /**
+         * 顯示自訂古典提示訊息框（取代 alert）
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toastBanner');
+            const toastText = document.getElementById('toastText');
+            toastText.textContent = message;
+
+            toast.classList.remove('translate-y-28', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-28', 'opacity-0');
+            }, 4200);
+        }
+
+        /**
+         * 跨瀏覽器安全複製文字函式（使用 execCommand 相容 iframe 環境）
+         */
+        function copyToClipboard(text, customMessage) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            textarea.style.top = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+
+            try {
+                const ok = document.execCommand('copy');
+                if (ok) {
+                    showToast(customMessage || '✓ 已複製到剪貼簿！');
+                } else {
+                    showToast('複製未成功，請手動選取複製。');
+                }
+            } catch (err) {
+                console.error('複製失敗:', err);
+                showToast('複製發生錯誤，請手動選取複製。');
+            }
+
+            document.body.removeChild(textarea);
+        }
+
+        /**
+         * 一鍵複製指定區塊的提示詞，並更新按鈕視覺回饋
+         */
+        function copyPromptBlock(elementId, btnEl) {
+            const target = document.getElementById(elementId);
+            if (!target) return;
+
+            copyToClipboard(target.innerText, '✓ 已複製到剪貼簿！可直接貼給 AI 生成網頁');
+
+            if (btnEl) {
+                const originalHTML = btnEl.innerHTML;
+                btnEl.innerHTML = '<span>✓</span> <span>已複製到剪貼簿</span>';
+                btnEl.classList.add('ring-2', 'ring-florentine');
+                setTimeout(() => {
+                    btnEl.innerHTML = originalHTML;
+                    btnEl.classList.remove('ring-2', 'ring-florentine');
+                }, 2200);
+            }
+        }
+
+        /**
+         * 一鍵複製「頂部按鈕」嵌入碼
+         */
+        function copyTopButtonEmbedCode() {
+            const snippet = document.getElementById('topButtonSnippetCode').innerText;
+            copyToClipboard(snippet, '✓ 已複製「頂部按鈕」嵌入碼！請貼至您原本個人網頁 <body> 最上方');
+        }
+
+        /**
+         * 按鈕 A：展開 / 收合教學手冊
+         */
+        function toggleManualMode() {
+            // 若目前處於「預覽實際嵌入效果」模式，先退出預覽
+            if (isPreviewActive) {
+                isPreviewActive = false;
+                document.getElementById('embedPreviewShowcase').classList.add('hidden');
+                updatePreviewButtonUI(false);
+            }
+
+            isManualExpanded = !isManualExpanded;
+
+            const fullBody = document.getElementById('manualFullBody');
+            const collapsedBanner = document.getElementById('collapsedBannerSection');
+            const navPills = document.getElementById('chapterNavPills');
+            const textToggle = document.getElementById('textToggleManual');
+            const modeBadge = document.getElementById('modeBadge');
+
+            if (isManualExpanded) {
+                fullBody.classList.remove('hidden');
+                navPills.classList.remove('hidden');
+                collapsedBanner.classList.add('hidden');
+                textToggle.textContent = '收合教學手冊';
+                if (modeBadge) modeBadge.textContent = '完整手冊模式';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                fullBody.classList.add('hidden');
+                navPills.classList.add('hidden');
+                collapsedBanner.classList.remove('hidden');
+                textToggle.textContent = '展開教學手冊';
+                if (modeBadge) modeBadge.textContent = '頂部按鈕模式';
+                showToast('已切換為頂部按鈕模式！將下方「複製按鈕嵌入碼」貼至您原本的個人網頁最上方，即可隨時點擊展開此教學。');
+            }
+        }
+
+        /**
+         * 按鈕 C：切換「預覽實際嵌入效果」
+         */
+        function toggleEmbedPreview() {
+            isPreviewActive = !isPreviewActive;
+
+            const fullBody = document.getElementById('manualFullBody');
+            const collapsedBanner = document.getElementById('collapsedBannerSection');
+            const previewSection = document.getElementById('embedPreviewShowcase');
+            const navPills = document.getElementById('chapterNavPills');
+            const modeBadge = document.getElementById('modeBadge');
+
+            updatePreviewButtonUI(isPreviewActive);
+
+            if (isPreviewActive) {
+                fullBody.classList.add('hidden');
+                collapsedBanner.classList.add('hidden');
+                navPills.classList.add('hidden');
+                previewSection.classList.remove('hidden');
+                if (modeBadge) modeBadge.textContent = '嵌入效果預覽中';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                showToast('已進入實際嵌入預覽！試著點擊模擬履歷網頁上方的紅色按鈕吧');
+            } else {
+                previewSection.classList.add('hidden');
+                isManualExpanded = true;
+                fullBody.classList.remove('hidden');
+                navPills.classList.remove('hidden');
+                document.getElementById('textToggleManual').textContent = '收合教學手冊';
+                if (modeBadge) modeBadge.textContent = '完整手冊模式';
+            }
+        }
+
+        function updatePreviewButtonUI(active) {
+            const textPreview = document.getElementById('textPreviewEmbed');
+            const btnPreview = document.getElementById('btnPreviewEmbed');
+            if (active) {
+                textPreview.textContent = '返回完整教學手冊';
+                btnPreview.classList.add('ring-2', 'ring-florentineLight');
+            } else {
+                textPreview.textContent = '預覽實際嵌入效果';
+                btnPreview.classList.remove('ring-2', 'ring-florentineLight');
+            }
+        }
+
+        /**
+         * 預覽畫面中的彈窗開啟與關閉
+         */
+        function openModalManual() {
+            document.getElementById('manualModalOverlay').classList.remove('hidden');
+        }
+        function closeModalManual() {
+            document.getElementById('manualModalOverlay').classList.add('hidden');
+        }
+
+        /**
+         * 初始化自我檢查清單（Checklist）的 localStorage 自動記憶功能
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.sop-checkbox');
+            const storageKey = 'renaissance_web_sop_checklist_v1';
+            let savedState = {};
+
+            try {
+                savedState = JSON.parse(localStorage.getItem(storageKey)) || {};
+            } catch (e) {
+                savedState = {};
+            }
+
+            checkboxes.forEach(cb => {
+                const id = cb.getAttribute('data-check-id');
+                if (savedState[id]) {
+                    cb.checked = true;
+                }
+
+                cb.addEventListener('change', () => {
+                    savedState[id] = cb.checked;
+                    try {
+                        localStorage.setItem(storageKey, JSON.stringify(savedState));
+                    } catch (e) {
+                        // 忽略無痕模式儲存限制
+                    }
+                    if (cb.checked) {
+                        showToast('✓ 已記錄此步驟完成進度！');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
