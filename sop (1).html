@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Il Manuale Rinascimentale · 個人網頁生成與部署操作手冊</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts：古典襯線字體與繁體明體/黑體搭配 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    // 配置義式文藝復興色系與字體設計系統
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#F6F0E4',      // 暖羊皮紙基底
+            parchmentDark: '#EFE7D6',  // 深羊皮紙層次
+            parchmentCard: '#FBF8F1',  // 明亮手稿卡片底色
+            terracotta: '#9E3B2B',     // 托斯卡尼陶土紅
+            venetian: '#B84A39',       // 威尼斯紅
+            prussian: '#1E3F66',       // 佛羅倫斯普魯士藍
+            ultramarine: '#2C5282',    // 群青藍
+            gilded: '#B88B3A',         // 古銅金
+            gildedLight: '#C99E48',    // 鎏金亮色
+            ink: '#241F1A',            // 深炭墨色主文
+            inkMuted: '#5C5248',       // 暖灰墨色次文
+          },
+          fontFamily: {
+            display: ['"Cinzel"', '"Cormorant Garamond"', '"Noto Serif TC"', 'serif'],
+            serif: ['"Cormorant Garamond"', '"Noto Serif TC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            fresco: '0 10px 30px -10px rgba(36, 31, 26, 0.16), 0 1px 4px rgba(184, 139, 58, 0.25)',
+            medallion: '0 4px 14px rgba(30, 63, 102, 0.22), inset 0 0 0 1px rgba(201, 158, 72, 0.5)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 羊皮紙細緻紋理與文藝復興框線裝飾 */
+    body {
+      background-color: #F6F0E4;
+      color: #241F1A;
+      font-family: 'Noto Sans TC', system-ui, sans-serif;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(201, 158, 72, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(158, 59, 43, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(30, 63, 102, 0.06) 0%, transparent 50%);
+    }
+
+    /* 雙線鎏金與內框古典手稿邊框 */
+    .renaissance-frame {
+      background-color: #FBF8F1;
+      border: 1px solid rgba(184, 139, 58, 0.55);
+      box-shadow:
+        inset 0 0 0 4px #FBF8F1,
+        inset 0 0 0 5px rgba(184, 139, 58, 0.3),
+        0 12px 28px -12px rgba(36, 31, 26, 0.15);
+    }
+
+    /* 古典拱門／分區裝飾線 */
+    .gold-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #B88B3A;
+    }
+    .gold-divider::before,
+    .gold-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(184, 139, 58, 0.7), transparent);
+    }
+
+    /* 首字放大（Drop Cap）古典排版效果 */
+    .drop-cap::first-letter {
+      float: left;
+      font-family: 'Cinzel', 'Noto Serif TC', serif;
+      font-size: 2.65rem;
+      line-height: 0.95;
+      padding-top: 0.15rem;
+      padding-right: 0.55rem;
+      color: #9E3B2B;
+      font-weight: 700;
+    }
+
+    /* 自訂捲軸質感 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFE7D6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(184, 139, 58, 0.55);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9E3B2B;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-terracotta selection:text-parchmentCard">
+
+  <!-- 非阻塞式提示訊息橫幅（取代 alert） -->
+  <div
+    id="toastBanner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-gilded bg-prussian px-4 py-3 text-sm text-parchmentCard shadow-xl transition-all duration-300"
+  >
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gildedLight/25 text-gildedLight font-bold">✦</span>
+      <span id="toastMessage">已複製到剪貼簿</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       頂部常駐導覽列與「示範教學」控制區（未來可直接嵌入原 index.html 最上方）
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-gilded/45 bg-parchment/95 backdrop-blur-md shadow-sm">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <!-- 品牌徽章與標題 -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-prussian text-gildedLight shadow-medallion font-display font-bold text-sm">
+          I·V
+        </div>
+        <div>
+          <p class="font-display text-[11px] uppercase tracking-[0.2em] text-terracotta font-semibold">
+            Codex Web · Rinascimento
+          </p>
+          <h1 class="font-serif text-base sm:text-lg font-bold text-ink leading-tight">
+            個人網頁生成與部署操作手冊
+          </h1>
+        </div>
+      </div>
+
+      <!-- 快捷跳轉與「示範教學」開關按鈕 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <nav class="hidden md:flex items-center gap-1 text-xs font-medium text-inkMuted">
+          <a href="#step-1" class="rounded-lg px-2.5 py-1.5 hover:bg-parchmentDark hover:text-prussian transition">Ⅰ. 內容與搜尋</a>
+          <a href="#step-2" class="rounded-lg px-2.5 py-1.5 hover:bg-parchmentDark hover:text-terracotta transition">Ⅱ. 單檔提示詞</a>
+          <a href="#step-3" class="rounded-lg px-2.5 py-1.5 hover:bg-parchmentDark hover:text-prussian transition">Ⅲ. GitHub 部署</a>
+          <a href="#embed-snippet" class="rounded-lg px-2.5 py-1.5 hover:bg-parchmentDark hover:text-gilded transition">Ⅳ. 頂部按鈕嵌入</a>
+        </nav>
+
+        <!-- 核心按鈕：示範教學／操作手冊切換抽屜 -->
+        <button
+          id="toggleTutorialDrawerBtn"
+          type="button"
+          onclick="toggleDrawer(true)"
+          class="group inline-flex items-center gap-2 rounded-xl border border-gildedLight bg-gradient-to-r from-terracotta to-venetian px-3.5 py-2 text-xs sm:text-sm font-semibold text-parchmentCard shadow-md hover:brightness-110 active:scale-[0.99] transition cursor-pointer"
+        >
+          <svg class="h-4 w-4 text-gildedLight transition-transform group-hover:rotate-12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>示範教學快覽</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 頂部完成進度條 -->
+    <div class="h-1 w-full bg-parchmentDark">
+      <div id="topProgressBar" class="h-full w-0 bg-gradient-to-r from-prussian via-gilded to-terracotta transition-all duration-500"></div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       側邊／上方抽屜式「示範教學快覽面板」（可隨時開啟或收合）
+       ===================================================================== -->
+  <div id="tutorialDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-ink/50 backdrop-blur-xs transition-opacity" onclick="toggleDrawer(false)"></div>
+  <aside
+    id="tutorialDrawer"
+    aria-labelledby="drawerTitle"
+    class="fixed top-0 right-0 z-50 flex h-full w-full max-w-lg translate-x-full flex-col border-l-2 border-gilded bg-parchment shadow-2xl transition-transform duration-300"
+  >
+    <!-- 抽屜標題列 -->
+    <div class="flex items-center justify-between border-b border-gilded/40 bg-parchmentDark px-5 py-4">
+      <div>
+        <span class="font-display text-[11px] tracking-[0.2em] text-prussian font-semibold">GUIDA RAPIDA · 快速檢視</span>
+        <h2 id="drawerTitle" class="font-serif text-xl font-bold text-ink">示範教學：三步完成個人網頁</h2>
+      </div>
+      <button
+        type="button"
+        onclick="toggleDrawer(false)"
+        aria-label="關閉示範教學面板"
+        class="rounded-xl border border-gilded/50 bg-parchmentCard p-2 text-ink hover:bg-terracotta hover:text-parchmentCard transition cursor-pointer"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 抽屜內容：互動檢視模式切換 + 摘要與快速複製 -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <!-- 檢視模式切換器 -->
+      <div class="rounded-xl border border-gilded/40 bg-parchmentCard p-3">
+        <div class="text-xs font-semibold text-inkMuted mb-2">切換抽屜檢視模式</div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button type="button" onclick="switchDrawerMode('overview')" id="mode-overview" class="drawer-mode-btn rounded-lg bg-prussian px-2.5 py-2 font-semibold text-parchmentCard cursor-pointer">
+            總覽流程
+          </button>
+          <button type="button" onclick="switchDrawerMode('prompt')" id="mode-prompt" class="drawer-mode-btn rounded-lg border border-gilded/40 bg-parchment px-2.5 py-2 font-semibold text-ink hover:bg-parchmentDark cursor-pointer">
+            單檔提示詞
+          </button>
+          <button type="button" onclick="switchDrawerMode('github')" id="mode-github" class="drawer-mode-btn rounded-lg border border-gilded/40 bg-parchment px-2.5 py-2 font-semibold text-ink hover:bg-parchmentDark cursor-pointer">
+            GitHub 指令
+          </button>
+        </div>
+      </div>
+
+      <!-- 模式一：總覽流程 -->
+      <div id="drawerPanel-overview" class="space-y-3">
+        <div class="rounded-xl border border-gilded/40 bg-parchmentCard p-4">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-xs font-bold text-terracotta">STEP I · 內容與搜尋</span>
+            <span class="rounded-full bg-parchmentDark px-2.5 py-0.5 text-[11px] text-inkMuted">約 15–20 分鐘</span>
+          </div>
+          <p class="mt-1.5 text-sm text-ink leading-relaxed">
+            整理個人簡歷、作品亮點與聯絡方式；善用搜尋核對專有名詞與素材來源，建立清楚的區塊大綱。
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-gilded/40 bg-parchmentCard p-4">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-xs font-bold text-prussian">STEP II · 單一 HTML 生成</span>
+            <span class="rounded-full bg-parchmentDark px-2.5 py-0.5 text-[11px] text-inkMuted">自含 CSS / JS</span>
+          </div>
+          <p class="mt-1.5 text-sm text-ink leading-relaxed">
+            以結構化提示詞指定視覺色系、RWD 響應式版面與互動功能，要求輸出單一可執行的 <code class="rounded bg-parchmentDark px-1.5 py-0.5 text-terracotta">index.html</code>。
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-gilded/40 bg-parchmentCard p-4">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-xs font-bold text-gilded">STEP III · 上傳與發布 GitHub</span>
+            <span class="rounded-full bg-parchmentDark px-2.5 py-0.5 text-[11px] text-inkMuted">GitHub Pages</span>
+          </div>
+          <p class="mt-1.5 text-sm text-ink leading-relaxed">
+            建立 Repository、放入 <code class="rounded bg-parchmentDark px-1.5 py-0.5 text-prussian">index.html</code>、推送至 <code class="rounded bg-parchmentDark px-1.5 py-0.5 text-prussian">main</code> 分支，並於 Settings 啟用 Pages。
+          </p>
+        </div>
+      </div>
+
+      <!-- 模式二：提示詞快速複製 -->
+      <div id="drawerPanel-prompt" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-terracotta">單一 HTML 生成提示詞範本</span>
+          <button
+            type="button"
+            onclick="copyTargetText('masterPromptCode', '已複製單一 HTML 生成提示詞')"
+            class="rounded-lg bg-terracotta px-3 py-1.5 text-xs font-semibold text-parchmentCard hover:bg-venetian transition cursor-pointer"
+          >
+            一鍵複製
+          </button>
+        </div>
+        <pre class="max-h-96 overflow-auto rounded-xl border border-gilded/40 bg-ink p-3.5 text-xs text-parchment leading-relaxed whitespace-pre-wrap" id="drawerPromptPreview"></pre>
+      </div>
+
+      <!-- 模式三：GitHub 指令快速複製 -->
+      <div id="drawerPanel-github" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-prussian">Git 上傳與推送標準指令</span>
+          <button
+            type="button"
+            onclick="copyTargetText('gitCommandsCode', '已複製 Git 部署指令')"
+            class="rounded-lg bg-prussian px-3 py-1.5 text-xs font-semibold text-parchmentCard hover:bg-ultramarine transition cursor-pointer"
+          >
+            一鍵複製
+          </button>
+        </div>
+        <pre class="max-h-96 overflow-auto rounded-xl border border-gilded/40 bg-ink p-3.5 text-xs text-parchment leading-relaxed whitespace-pre-wrap" id="drawerGitPreview"></pre>
+      </div>
+    </div>
+
+    <!-- 抽屜底部操作 -->
+    <div class="flex items-center justify-between border-t border-gilded/40 bg-parchmentDark px-5 py-3 text-xs">
+      <span class="text-inkMuted">已完成步驟：<strong id="drawerCompletedCount" class="text-prussian">0 / 6</strong></span>
+      <button
+        type="button"
+        onclick="toggleDrawer(false)"
+        class="rounded-lg border border-gilded bg-parchmentCard px-3.5 py-1.5 font-semibold text-ink hover:bg-gilded hover:text-parchmentCard transition cursor-pointer"
+      >
+        返回主手冊
+      </button>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       主內容區：義式文藝復興手稿風格
+       ===================================================================== -->
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 space-y-12">
+
+    <!-- Hero 橫幅：文藝復興卷軸式主視覺 -->
+    <section class="renaissance-frame rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+      <!-- 四角鎏金裝飾點綴 -->
+      <div class="pointer-events-none absolute top-3 left-3 h-4 w-4 border-t-2 border-l-2 border-gilded"></div>
+      <div class="pointer-events-none absolute top-3 right-3 h-4 w-4 border-t-2 border-r-2 border-gilded"></div>
+      <div class="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b-2 border-l-2 border-gilded"></div>
+      <div class="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b-2 border-r-2 border-gilded"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="inline-flex items-center gap-2 rounded-full border border-gilded/60 bg-parchment px-3.5 py-1 text-xs font-semibold tracking-wider text-prussian">
+            <span>✦</span>
+            <span>FIRENZE & VENEZIA STYLE SOP · 個人網頁工作流紀錄</span>
+          </div>
+
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-ink leading-snug">
+            從內容蒐集、單檔生成到 GitHub 上線的完整操作手冊
+          </h2>
+
+          <p class="drop-cap text-sm sm:text-base text-inkMuted leading-relaxed">
+            本手冊完整記錄建立個人網頁（<code class="rounded bg-parchmentDark px-1.5 py-0.5 font-mono text-xs text-terracotta">index.html</code>）的每一道工序。無論未來要重現相同的製作流程，或將本頁作為頂部「示範教學」按鈕嵌入既有網頁隨時查閱，皆可直接依循本文件操作與複製範本。
+          </p>
+
+          <!-- 行動按鈕列 -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href="#step-1"
+              class="inline-flex items-center gap-2 rounded-xl bg-prussian px-4 py-2.5 text-sm font-semibold text-parchmentCard shadow-medallion hover:bg-ultramarine transition"
+            >
+              <span>開始閱讀步驟一</span>
+              <span>→</span>
+            </a>
+            <button
+              type="button"
+              onclick="toggleDrawer(true)"
+              class="inline-flex items-center gap-2 rounded-xl border border-gilded bg-parchment px-4 py-2.5 text-sm font-semibold text-terracotta hover:bg-parchmentDark transition cursor-pointer"
+            >
+              <span>開啟側邊示範教學</span>
+            </button>
+            <a
+              href="#embed-snippet"
+              class="inline-flex items-center gap-2 rounded-xl border border-gilded/50 bg-parchmentCard px-4 py-2.5 text-sm font-semibold text-ink hover:border-gilded transition"
+            >
+              <span>取得頂部按鈕嵌入碼</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 右側進度與色票總覽卡 -->
+        <div class="lg:col-span-4 space-y-4 rounded-xl border border-gilded/50 bg-parchment p-5">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-xs font-bold uppercase tracking-wider text-prussian">SOP 查核進度</span>
+            <span id="progressBadge" class="rounded-full bg-terracotta/15 px-2.5 py-0.5 text-xs font-bold text-terracotta">0 / 6 完成</span>
+          </div>
+
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-parchmentDark border border-gilded/30">
+            <div id="cardProgressBar" class="h-full w-0 bg-gradient-to-r from-prussian via-gilded to-terracotta transition-all duration-500"></div>
+          </div>
+
+          <p class="text-xs text-inkMuted leading-relaxed">
+            勾選下方各步驟的「標記完成」，系統會自動更新您的製作進度（儲存於瀏覽器本機）。
+          </p>
+
+          <!-- 文藝復興色票展示 -->
+          <div class="pt-2 border-t border-gilded/30">
+            <div class="text-[11px] font-semibold text-inkMuted mb-2">本頁採用之文藝復興色系</div>
+            <div class="grid grid-cols-5 gap-1.5 text-center text-[10px]">
+              <div>
+                <div class="h-7 rounded-md border border-ink/15 bg-parchment"></div>
+                <span class="mt-1 block text-inkMuted">羊皮紙</span>
+              </div>
+              <div>
+                <div class="h-7 rounded-md bg-terracotta"></div>
+                <span class="mt-1 block text-inkMuted">陶土紅</span>
+              </div>
+              <div>
+                <div class="h-7 rounded-md bg-prussian"></div>
+                <span class="mt-1 block text-inkMuted">普魯士藍</span>
+              </div>
+              <div>
+                <div class="h-7 rounded-md bg-gilded"></div>
+                <span class="mt-1 block text-inkMuted">古銅金</span>
+              </div>
+              <div>
+                <div class="h-7 rounded-md bg-ink"></div>
+                <span class="mt-1 block text-inkMuted">炭墨色</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         步驟一：網頁內容建立與資料搜尋方式
+         =================================================================== -->
+    <section id="step-1" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-prussian font-display text-base font-bold text-gildedLight shadow-medallion">
+            I
+          </span>
+          <div>
+            <p class="font-display text-xs uppercase tracking-[0.18em] text-prussian font-semibold">Fase Prima · 內容策劃與檢索</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">步驟一：網頁內容建立與資料搜尋方式</h2>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 rounded-xl border border-gilded/50 bg-parchmentCard px-3.5 py-2 text-xs sm:text-sm font-medium text-ink cursor-pointer hover:border-gilded transition">
+          <input type="checkbox" data-step-key="step-1a" onchange="handleStepToggle(this)" class="step-checkbox h-4 w-4 accent-prussian rounded cursor-pointer" />
+          <span>標記 1-A 完成</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- 1-A 個人定位與區塊架構 -->
+        <article class="renaissance-frame rounded-xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-prussian/10 px-2.5 py-1 font-display text-xs font-bold text-prussian">1-A · 定位與架構</span>
+              <span class="text-xs text-inkMuted">核心骨架</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-ink">釐清個人定位與首頁區塊</h3>
+            <p class="text-sm text-inkMuted leading-relaxed">
+              先用條列寫出「你是誰、擅長什麼、訪客進來想看什麼」，再決定單頁或導覽區塊順序：
+            </p>
+            <ul class="space-y-1.5 text-sm text-ink list-disc pl-4">
+              <li><strong>首屏 Hero：</strong>姓名／稱號、一句核心價值主張、主要行動按鈕。</li>
+              <li><strong>關於我／專長：</strong>經歷亮點、核心技能或方法論。</li>
+              <li><strong>作品／專案集：</strong>代表作品、角色或成果摘要。</li>
+              <li><strong>聯絡與連結：</strong>Email、GitHub、社群或履歷入口。</li>
+            </ul>
+          </div>
+          <div class="border-t border-gilded/30 pt-3 text-xs text-prussian font-medium">
+            產出物：一份約 200–500 字的「個人資料草稿」。
+          </div>
+        </article>
+
+        <!-- 1-B 資料搜尋與素材整理 -->
+        <article class="renaissance-frame rounded-xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-terracotta/10 px-2.5 py-1 font-display text-xs font-bold text-terracotta">1-B · 搜尋與查核</span>
+              <span class="text-xs text-inkMuted">精準檢索</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-ink">善用搜尋建立準確背景與靈感</h3>
+            <p class="text-sm text-inkMuted leading-relaxed">
+              在請 AI 生成網頁前，先透過搜尋確認關鍵資訊與設計參考，避免憑空猜測：
+            </p>
+            <ul class="space-y-1.5 text-sm text-ink list-disc pl-4">
+              <li><strong>專有名詞與日期：</strong>核對學經歷、技術名稱、專案規格或獎項年份。</li>
+              <li><strong>設計與色票靈感：</strong>搜尋特定風格配色（如文藝復興色系、排版比例、字體搭配）。</li>
+              <li><strong>文案精煉：</strong>將零散筆記整理成「標題 + 兩行說明 + 關鍵字」的結構化素材。</li>
+            </ul>
+          </div>
+          <div class="border-t border-gilded/30 pt-3 flex items-center justify-between">
+            <span class="text-xs text-terracotta font-medium">產出物：經過核對的結構化文案。</span>
+            <label class="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer">
+              <input type="checkbox" data-step-key="step-1b" onchange="handleStepToggle(this)" class="step-checkbox h-3.5 w-3.5 accent-terracotta cursor-pointer" />
+              <span>完成</span>
+            </label>
+          </div>
+        </article>
+
+        <!-- 1-C 版權、連結與安全檢查 -->
+        <article class="renaissance-frame rounded-xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-gilded/15 px-2.5 py-1 font-display text-xs font-bold text-gilded">1-C · 規範與衛生</span>
+              <span class="text-xs text-inkMuted">上線前檢查</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-ink">確認素材來源與隱私邊界</h3>
+            <p class="text-sm text-inkMuted leading-relaxed">
+              公開網頁前務必檢查內容安全性與外部連結可用性：
+            </p>
+            <ul class="space-y-1.5 text-sm text-ink list-disc pl-4">
+              <li><strong>隱私保護：</strong>避免公開私人住址、個人手機或敏感內部資訊。</li>
+              <li><strong>圖片與圖示：</strong>優先使用合法授權來源、SVG 圖示或具 fallback 機制的連結。</li>
+              <li><strong>外部連結：</strong>確認 GitHub、作品集或聯絡信箱網址拼字正確。</li>
+            </ul>
+          </div>
+          <div class="border-t border-gilded/30 pt-3 flex items-center justify-between">
+            <span class="text-xs text-gilded font-semibold">產出物：可安全公開的最終素材包。</span>
+            <label class="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer">
+              <input type="checkbox" data-step-key="step-1c" onchange="handleStepToggle(this)" class="step-checkbox h-3.5 w-3.5 accent-gilded cursor-pointer" />
+              <span>完成</span>
+            </label>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="gold-divider"><span class="font-display text-xs tracking-[0.25em]">✦ Ⅱ ✦</span></div>
+
+    <!-- ===================================================================
+         步驟二：單一 HTML 生成的提示詞（Prompt）設計與實作
+         =================================================================== -->
+    <section id="step-2" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-terracotta font-display text-base font-bold text-parchmentCard shadow-medallion">
+            II
+          </span>
+          <div>
+            <p class="font-display text-xs uppercase tracking-[0.18em] text-terracotta font-semibold">Fase Seconda · 提示詞工程與單檔建構</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">步驟二：單一 HTML 生成的提示詞設計與實作</h2>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 rounded-xl border border-gilded/50 bg-parchmentCard px-3.5 py-2 text-xs sm:text-sm font-medium text-ink cursor-pointer hover:border-gilded transition">
+          <input type="checkbox" data-step-key="step-2a" onchange="handleStepToggle(this)" class="step-checkbox h-4 w-4 accent-terracotta rounded cursor-pointer" />
+          <span>標記步驟二完成</span>
+        </label>
+      </div>
+
+      <!-- 提示詞設計五要素 -->
+      <div class="renaissance-frame rounded-xl p-5 sm:p-6 space-y-4">
+        <h3 class="font-serif text-xl font-bold text-ink">撰寫高品質「單一 HTML 提示詞」的五個關鍵要素</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs sm:text-sm">
+          <div class="rounded-lg border border-gilded/35 bg-parchment p-3.5">
+            <div class="font-display font-bold text-prussian mb-1">1. 角色與目標</div>
+            <p class="text-inkMuted">指定資深前端與視覺設計師角色，明確產出單一 <code class="text-terracotta">index.html</code>。</p>
+          </div>
+          <div class="rounded-lg border border-gilded/35 bg-parchment p-3.5">
+            <div class="font-display font-bold text-terracotta mb-1">2. 視覺與色系</div>
+            <p class="text-inkMuted">明確寫出主色、輔色、字體風格、留白與邊框層次。</p>
+          </div>
+          <div class="rounded-lg border border-gilded/35 bg-parchment p-3.5">
+            <div class="font-display font-bold text-gilded mb-1">3. 單檔自含規則</div>
+            <p class="text-inkMuted">要求 HTML、CSS 與 JavaScript 全部寫在同一檔案內，可直接開啟。</p>
+          </div>
+          <div class="rounded-lg border border-gilded/35 bg-parchment p-3.5">
+            <div class="font-display font-bold text-prussian mb-1">4. RWD 與互動</div>
+            <p class="text-inkMuted">要求手機、平板、桌機自適應，並指定按鈕、篩選或複製等互動。</p>
+          </div>
+          <div class="rounded-lg border border-gilded/35 bg-parchment p-3.5">
+            <div class="font-display font-bold text-terracotta mb-1">5. 迭代微調法</div>
+            <p class="text-inkMuted">先出完整第一版，再針對「字級、間距、配色、某個區塊」局部修改。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 可一鍵複製的完整提示詞範本 -->
+      <div class="renaissance-frame rounded-xl overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gilded/40 bg-parchmentDark px-5 py-3.5">
+          <div>
+            <span class="font-display text-xs font-bold uppercase tracking-wider text-terracotta">Prompt Template · 單一 HTML 生成提示詞</span>
+            <p class="text-xs text-inkMuted">複製後將方括號 <code class="text-prussian">[ ... ]</code> 替換為您的個人資料即可使用</p>
+          </div>
+          <button
+            type="button"
+            onclick="copyTargetText('masterPromptCode', '已複製單一 HTML 生成提示詞範本')"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-terracotta px-4 py-2 text-xs sm:text-sm font-semibold text-parchmentCard shadow hover:bg-venetian transition cursor-pointer"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>複製提示詞</span>
+          </button>
+        </div>
+
+        <pre id="masterPromptCode" class="overflow-x-auto bg-ink p-5 text-xs sm:text-sm text-parchment leading-relaxed font-mono">請擔任資深網頁設計師與前端工程師，為我生成一個「完整、可獨立執行、所有 HTML／CSS／JavaScript 皆集中在單一 index.html 檔案中」的個人網頁。
+
+【一、個人基本資料與內容】
+- 姓名／稱號：[填寫您的名字或品牌名稱]
+- 一句話定位：[填寫您的核心專長或個人標語]
+- 關於我／經歷亮點：[填寫 2~3 點背景、專長或重要經歷]
+- 代表作品／專案（至少 3 項）：[填寫專案名稱、簡述與亮點]
+- 聯絡方式：[填寫 Email、GitHub、作品集或社群連結]
+
+【二、視覺與風格設定】
+- 整體風格：[例如：義大利文藝復興手稿風格 / 現代極簡 / 暖色editorial]
+- 色彩規範：[例如：暖羊皮紙 #F6F0E4、托斯卡尼陶土紅 #9E3B2B、佛羅倫斯普魯士藍 #1E3F66、古銅金 #B88B3A、深炭墨色 #241F1A]
+- 排版要求：具備清楚的標題層級、充足留白與舒適行高，中文與英數混排易讀。
+
+【三、技術與互動要求】
+1. 單一檔案自含：所有樣式與互動腳本皆寫在同一個 index.html 中，不依賴本機相對路徑圖片。
+2. 響應式設計（RWD）：在手機、平板與桌機皆能自適應排版，不產生水平捲軸。
+3. 實用互動功能：包含頂部導覽、作品／技能分類切換或「示範教學／說明」抽屜或彈窗，以及一鍵複製聯絡資訊或程式碼功能。
+4. 完整註解：程式碼需有清楚註解與基本防呆處理，不得使用 alert() 或 confirm()。
+
+請直接輸出完整且可直接存檔為 index.html 的程式碼。</pre>
+      </div>
+    </section>
+
+    <div class="gold-divider"><span class="font-display text-xs tracking-[0.25em]">✦ Ⅲ ✦</span></div>
+
+    <!-- ===================================================================
+         步驟三：上傳到 GitHub 的詳細步驟
+         =================================================================== -->
+    <section id="step-3" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-prussian font-display text-base font-bold text-gildedLight shadow-medallion">
+            III
+          </span>
+          <div>
+            <p class="font-display text-xs uppercase tracking-[0.18em] text-prussian font-semibold">Fase Terza · 版本控制與公開發布</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">步驟三：上傳到 GitHub 的詳細步驟</h2>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 rounded-xl border border-gilded/50 bg-parchmentCard px-3.5 py-2 text-xs sm:text-sm font-medium text-ink cursor-pointer hover:border-gilded transition">
+          <input type="checkbox" data-step-key="step-3a" onchange="handleStepToggle(this)" class="step-checkbox h-4 w-4 accent-prussian rounded cursor-pointer" />
+          <span>標記步驟三完成</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側：逐步操作說明 -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="renaissance-frame rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif text-lg font-bold text-ink">1. 建立 GitHub Repository</h3>
+              <label class="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer">
+                <input type="checkbox" data-step-key="step-3-1" onchange="handleStepToggle(this)" class="step-checkbox h-3.5 w-3.5 accent-prussian cursor-pointer" />
+                <span>完成</span>
+              </label>
+            </div>
+            <p class="text-sm text-inkMuted leading-relaxed">
+              登入 GitHub 後點選右上角 <strong class="text-ink">+ → New repository</strong>。建議命名為 <code class="rounded bg-parchmentDark px-1.5 py-0.5 text-prussian">my-personal-site</code> 或 <code class="rounded bg-parchmentDark px-1.5 py-0.5 text-prussian">&lt;你的帳號&gt;.github.io</code>，選擇 <strong>Public</strong>，先不勾選初始化 README（或勾選後再同步）。
+            </p>
+          </div>
+
+          <div class="renaissance-frame rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif text-lg font-bold text-ink">2. 放置並命名 index.html</h3>
+              <label class="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer">
+                <input type="checkbox" data-step-key="step-3-2" onchange="handleStepToggle(this)" class="step-checkbox h-3.5 w-3.5 accent-prussian cursor-pointer" />
+                <span>完成</span>
+              </label>
+            </div>
+            <p class="text-sm text-inkMuted leading-relaxed">
+              將生成的網頁檔案存為專案根目錄下的 <code class="rounded bg-parchmentDark px-1.5 py-0.5 text-terracotta">index.html</code>（注意大小寫與副檔名必須為 <code class="text-ink">.html</code>，不可是 <code class="text-ink">.html.txt</code>）。
+            </p>
+          </div>
+
+          <div class="renaissance-frame rounded-xl p-5 space-y-3">
+            <h3 class="font-serif text-lg font-bold text-ink">3. 上傳方式（網頁直傳或 Git 指令）</h3>
+            <ul class="space-y-2 text-sm text-inkMuted leading-relaxed list-disc pl-4">
+              <li><strong class="text-ink">網頁介面快速上傳：</strong>進入 Repository 後點選 <span class="font-medium text-prussian">Add file → Upload files</span>，拖曳 <code class="text-ink">index.html</code> 並輸入 Commit 訊息後按 <span class="font-medium text-prussian">Commit changes</span>。</li>
+              <li><strong class="text-ink">終端機 Git 推送：</strong>於本機資料夾開啟終端機，依序執行右側指令完成初始化、提交與推送至 <code class="text-ink">main</code> 分支。</li>
+            </ul>
+          </div>
+
+          <div class="renaissance-frame rounded-xl p-5 space-y-3">
+            <h3 class="font-serif text-lg font-bold text-ink">4. 啟用 GitHub Pages 與常見問題排查</h3>
+            <p class="text-sm text-inkMuted leading-relaxed">
+              前往 Repository 的 <strong class="text-ink">Settings → Pages</strong>，在 <em>Build and deployment</em> 中將 Source 設為 <strong>Deploy from a branch</strong>，Branch 選擇 <code class="text-prussian">main</code> 與 <code class="text-prussian">/ (root)</code>，儲存後等待約 1–2 分鐘即可取得公開網址。
+            </p>
+            <div class="rounded-lg bg-parchment p-3 text-xs text-inkMuted space-y-1 border border-gilded/30">
+              <div><strong class="text-terracotta">• 出現 404：</strong>確認根目錄確實有 <code class="text-ink">index.html</code>，並重新整理 Pages 狀態。</div>
+              <div><strong class="text-terracotta">• 更新未立即顯示：</strong>等待建置完成或使用無痕視窗／強制重新整理（Ctrl/Cmd + Shift + R）清除快取。</div>
+              <div><strong class="text-terracotta">• 推送被拒絕（rejected）：</strong>若遠端已有 README，先執行 <code class="text-ink">git pull --rebase origin main</code> 再 <code class="text-ink">git push</code>。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：Git 指令區塊（可一鍵複製） -->
+        <div class="lg:col-span-6">
+          <div class="renaissance-frame rounded-xl overflow-hidden h-full flex flex-col">
+            <div class="flex items-center justify-between gap-2 border-b border-gilded/40 bg-parchmentDark px-5 py-3.5">
+              <div>
+                <span class="font-display text-xs font-bold uppercase tracking-wider text-prussian">Git CLI Commands · 終端機上傳指令</span>
+                <p class="text-xs text-inkMuted">請先將 <code class="text-terracotta">&lt;你的帳號&gt;</code> 與 <code class="text-terracotta">&lt;你的專案名稱&gt;</code> 替換為實際名稱</p>
+              </div>
+              <button
+                type="button"
+                onclick="copyTargetText('gitCommandsCode', '已複製 GitHub 上傳指令')"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-prussian px-3.5 py-2 text-xs sm:text-sm font-semibold text-parchmentCard shadow hover:bg-ultramarine transition cursor-pointer"
+              >
+                <span>複製指令</span>
+              </button>
+            </div>
+
+            <pre id="gitCommandsCode" class="flex-1 overflow-x-auto bg-ink p-5 text-xs sm:text-sm text-parchment leading-relaxed font-mono"># 1. 進入存放 index.html 的資料夾
+cd /path/to/your-project
+
+# 2. 初始化本機 Git 儲存庫
+git init
+
+# 3. 將 index.html 加入暫存區
+git add index.html
+
+# 4. 建立第一次提交紀錄（Commit）
+git commit -m "feat: 新增個人網頁 index.html"
+
+# 5. 將預設主分支命名為 main
+git branch -M main
+
+# 6. 連結遠端 GitHub Repository（請替換帳號與 repo 名稱）
+git remote add origin https://github.com/<你的帳號>/<你的專案名稱>.git
+
+# 7. 推送到 GitHub
+git push -u origin main
+
+# --- 日後修改 index.html 後的更新指令 ---
+git add index.html
+git commit -m "chore: 更新個人網頁內容"
+git push</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="gold-divider"><span class="font-display text-xs tracking-[0.25em]">✦ Ⅳ ✦</span></div>
+
+    <!-- ===================================================================
+         步驟四（實用延伸）：將「示範教學」按鈕嵌入原本網頁最上方
+         =================================================================== -->
+    <section id="embed-snippet" class="scroll-mt-24 space-y-5">
+      <div class="flex items-center gap-3">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gilded font-display text-base font-bold text-parchmentCard shadow-medallion">
+          IV
+        </span>
+        <div>
+          <p class="font-display text-xs uppercase tracking-[0.18em] text-gilded font-semibold">Integrazione · 嵌入既有網頁頂部</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">如何把「示範教學」按鈕放在原本網頁最上方？</h2>
+        </div>
+      </div>
+
+      <div class="renaissance-frame rounded-xl overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gilded/40 bg-parchmentDark px-5 py-3.5">
+          <p class="text-xs sm:text-sm text-ink">
+            複製以下片段貼入原本 <code class="rounded bg-parchment px-1.5 py-0.5 text-terracotta">index.html</code> 的 <code class="rounded bg-parchment px-1.5 py-0.5 text-prussian">&lt;body&gt;</code> 最上方，即可隨時開啟本教學頁面或彈出視窗查看。
+          </p>
+          <button
+            type="button"
+            onclick="copyTargetText('embedTopButtonCode', '已複製頂部示範教學按鈕程式碼')"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-gilded px-4 py-2 text-xs sm:text-sm font-semibold text-parchmentCard shadow hover:bg-gildedLight transition cursor-pointer"
+          >
+            <span>複製嵌入碼</span>
+          </button>
+        </div>
+
+        <pre id="embedTopButtonCode" class="overflow-x-auto bg-ink p-5 text-xs sm:text-sm text-parchment leading-relaxed font-mono">&lt;!-- 放在原本 index.html &lt;body&gt; 最上方的「示範教學」頂部列 --&gt;
+&lt;div style="position:sticky;top:0;z-index:999;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:#F6F0E4;border-bottom:1px solid #C99E48;color:#241F1A;font-family:sans-serif;"&gt;
+  &lt;span style="font-size:13px;font-weight:600;color:#1E3F66;"&gt;✦ 個人網頁工作流紀錄&lt;/span&gt;
+  &lt;div style="display:flex;gap:8px;"&gt;
+    &lt;!-- 方式 A：另開教學網頁 --&gt;
+    &lt;a href="./guide.html" target="_blank" rel="noopener noreferrer" style="padding:6px 14px;border-radius:8px;background:#9E3B2B;color:#FBF8F1;text-decoration:none;font-size:13px;font-weight:600;"&gt;
+      示範教學
+    &lt;/a&gt;
+    &lt;!-- 方式 B：以 Modal 視窗內嵌查看 --&gt;
+    &lt;button type="button" onclick="document.getElementById('guideModal').style.display='flex'" style="padding:6px 14px;border-radius:8px;border:1px solid #B88B3A;background:#FBF8F1;color:#241F1A;font-size:13px;font-weight:600;cursor:pointer;"&gt;
+      視窗預覽
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 選用：內嵌教學 Modal（將 guide.html 放在同一資料夾） --&gt;
+&lt;div id="guideModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(36,31,26,0.65);align-items:center;justify-content:center;padding:16px;"&gt;
+  &lt;div style="position:relative;width:100%;max-width:960px;height:85vh;background:#F6F0E4;border:2px solid #B88B3A;border-radius:14px;overflow:hidden;"&gt;
+    &lt;button type="button" onclick="document.getElementById('guideModal').style.display='none'" style="position:absolute;top:10px;right:12px;z-index:10;padding:4px 10px;border-radius:6px;background:#9E3B2B;color:#fff;border:none;cursor:pointer;"&gt;✕ 關閉&lt;/button&gt;
+    &lt;iframe src="./guide.html" title="示範教學" style="width:100%;height:100%;border:0;"&gt;&lt;/iframe&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="mt-14 border-t border-gilded/40 bg-parchmentDark py-6 text-center text-xs text-inkMuted">
+    <div class="mx-auto max-w-6xl px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span class="font-serif text-sm text-ink">Il Manuale Rinascimentale · 個人網頁生成與部署 SOP</span>
+      <span>單一 HTML 自含架構 · 支援本機進度儲存與一鍵複製</span>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       互動邏輯腳本（抽屜開關、模式切換、進度儲存、安全複製與 Toast 提示）
+       ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'renaissance_sop_completed_steps_v1';
+    const totalStepsCount = 6; // 共 6 個可勾選查核點
+
+    // 頁面載入時初始化內容與狀態
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        syncDrawerPreviews();
+        loadSavedProgress();
+        updateProgressUI();
+      } catch (err) {
+        console.error('初始化手冊狀態時發生錯誤：', err);
+      }
+    });
+
+    // 將主頁面的提示詞與 Git 指令同步到側邊抽屜預覽區
+    function syncDrawerPreviews() {
+      const promptSrc = document.getElementById('masterPromptCode');
+      const promptDst = document.getElementById('drawerPromptPreview');
+      const gitSrc = document.getElementById('gitCommandsCode');
+      const gitDst = document.getElementById('drawerGitPreview');
+
+      if (promptSrc && promptDst) {
+        promptDst.textContent = promptSrc.textContent;
+      }
+      if (gitSrc && gitDst) {
+        gitDst.textContent = gitSrc.textContent;
+      }
+    }
+
+    // 開啟或關閉「示範教學」抽屜
+    function toggleDrawer(show) {
+      const drawer = document.getElementById('tutorialDrawer');
+      const backdrop = document.getElementById('tutorialDrawerBackdrop');
+      if (!drawer || !backdrop) return;
+
+      if (show) {
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          drawer.classList.remove('translate-x-full');
+        });
+      } else {
+        drawer.classList.add('translate-x-full');
+        setTimeout(() => {
+          backdrop.classList.add('hidden');
+        }, 280);
+      }
+    }
+
+    // 切換抽屜內的檢視模式（總覽流程 / 單檔提示詞 / GitHub 指令）
+    function switchDrawerMode(mode) {
+      const modes = ['overview', 'prompt', 'github'];
+      modes.forEach((m) => {
+        const panel = document.getElementById(`drawerPanel-${m}`);
+        const btn = document.getElementById(`mode-${m}`);
+        if (panel) {
+          panel.classList.toggle('hidden', m !== mode);
+        }
+        if (btn) {
+          if (m === mode) {
+            btn.className = 'drawer-mode-btn rounded-lg bg-prussian px-2.5 py-2 font-semibold text-parchmentCard cursor-pointer';
+          } else {
+            btn.className = 'drawer-mode-btn rounded-lg border border-gilded/40 bg-parchment px-2.5 py-2 font-semibold text-ink hover:bg-parchmentDark cursor-pointer';
+          }
+        }
+      });
+    }
+
+    // 處理步驟勾選變更並存入 localStorage
+    function handleStepToggle(checkboxEl) {
+      try {
+        const key = checkboxEl.getAttribute('data-step-key');
+        if (!key) return;
+
+        const saved = readCompletedSet();
+        if (checkboxEl.checked) {
+          saved.add(key);
+        } else {
+          saved.delete(key);
+        }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(saved)));
+        updateProgressUI();
+      } catch (err) {
+        console.error('儲存步驟進度失敗：', err);
+      }
+    }
+
+    // 讀取已完成的步驟集合
+    function readCompletedSet() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? new Set(parsed) : new Set();
+      } catch {
+        return new Set();
+      }
+    }
+
+    // 還原勾選狀態
+    function loadSavedProgress() {
+      const saved = readCompletedSet();
+      const checkboxes = document.querySelectorAll('.step-checkbox');
+      checkboxes.forEach((cb) => {
+        const key = cb.getAttribute('data-step-key');
+        cb.checked = saved.has(key);
+      });
+    }
+
+    // 更新頂部進度條、卡片進度與抽屜計數
+    function updateProgressUI() {
+      const saved = readCompletedSet();
+      const count = Math.min(saved.size, totalStepsCount);
+      const percent = Math.round((count / totalStepsCount) * 100);
+
+      const topBar = document.getElementById('topProgressBar');
+      const cardBar = document.getElementById('cardProgressBar');
+      const badge = document.getElementById('progressBadge');
+      const drawerCount = document.getElementById('drawerCompletedCount');
+
+      if (topBar) topBar.style.width = `${percent}%`;
+      if (cardBar) cardBar.style.width = `${percent}%`;
+      if (badge) badge.textContent = `${count} / ${totalStepsCount} 完成（${percent}%）`;
+      if (drawerCount) drawerCount.textContent = `${count} / ${totalStepsCount}`;
+    }
+
+    // 複製指定元素文字（優先使用 Clipboard API，並提供 execCommand 備援）
+    function copyTargetText(elementId, successMessage) {
+      const target = document.getElementById(elementId);
+      if (!target) {
+        showToast('找不到可複製的內容');
+        return;
+      }
+
+      const textToCopy = target.textContent || '';
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textToCopy)
+          .then(() => showToast(successMessage || '已複製到剪貼簿'))
+          .catch(() => fallbackCopyText(textToCopy, successMessage));
+      } else {
+        fallbackCopyText(textToCopy, successMessage);
+      }
+    }
+
+    // 備援複製方法（相容受限 iFrame 環境）
+    function fallbackCopyText(text, successMessage) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        showToast(ok ? (successMessage || '已複製到剪貼簿') : '複製失敗，請手動選取複製');
+      } catch {
+        showToast('複製失敗，請手動選取複製');
+      }
+    }
+
+    // 顯示非阻塞式 Toast 提示（嚴格不使用 alert()）
+    let toastTimer = null;
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+      }
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2600);
+    }
+
+    // 支援 ESC 鍵關閉側邊示範教學抽屜
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        toggleDrawer(false);
+      }
+    });
+  </script>
+</body>
+</html>
